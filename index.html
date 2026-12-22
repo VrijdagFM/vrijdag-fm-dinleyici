@@ -1,0 +1,2757 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="assets/vrijdag-fm-cuma-fm-logo.webp" type="image/webp" />
+<title>Vrijdag FM - Cuma FM</title>
+<style>
+<style>
+  :root{
+    --bg:#0a0a0b; --surface:#151517; --surface2:#1c1c1f; --border:#2a2a2e;
+    --text:#f5f2ee; --muted:#a8a29e; --red:#e11d2e; --red-bright:#ff3347;
+    --red-soft:rgba(225,29,46,.14); --gold:#e8b34b;
+    --player-h:154px;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0; background:var(--bg); color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    padding-bottom:calc(var(--player-h) + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)) + 12px);
+  }
+  button{font:inherit; cursor:pointer; min-height:40px;}
+  input,select{font:inherit;}
+  .wrap{max-width:1060px; margin:0 auto; padding:0 16px;}
+
+  /* ---------- Üst bar ---------- */
+  header{
+    position:sticky; top:0; z-index:40;
+    background:rgba(10,10,11,.92); backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--border);
+  }
+  .head-in{display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px 16px;}
+  .brand{display:flex; align-items:center; gap:11px; min-width:0;}
+  .brand-mark{
+    width:56px; height:56px; flex:0 0 56px; border-radius:50%; overflow:hidden; position:relative;
+    background:#f7ead9; border:2px solid rgba(255,122,26,.75);
+    box-shadow:0 4px 16px rgba(225,29,46,.35);
+  }
+  .brand-mark img{
+    position:absolute; inset:0; width:100%; height:100%;
+    object-fit:cover; display:block;
+  }
+  .brand-name{font-size:clamp(.92rem,4.4vw,1.22rem); font-weight:800; letter-spacing:.03em; line-height:1.1; white-space:nowrap;}
+  .brand-name .r{color:var(--red-bright);}
+  .brand-name .o{color:#ff7a1a;}
+  .brand-name .dash{color:var(--muted); font-weight:600;}
+  .brand-sub{font-size:.72rem; color:var(--muted); letter-spacing:.06em; margin-top:2px; white-space:nowrap;}
+  .head-sig{font-size:.74rem; color:var(--muted); text-align:right; line-height:1.35;}
+  .head-sig b{color:var(--text); font-weight:600;}
+  @media (max-width:520px){ .head-sig{display:none;} }
+
+  /* ---------- Hikaye Saati ---------- */
+  .hero{
+    margin-top:18px; border:1px solid #3d1420; border-radius:20px; overflow:hidden;
+    background:
+      radial-gradient(560px 260px at 88% -40px, rgba(255,51,71,.34), transparent 65%),
+      linear-gradient(150deg,#221014 0%, #140d10 55%, #100c0e 100%);
+    padding:22px 20px 18px;
+  }
+  .hero-top{display:flex; flex-wrap:wrap; align-items:center; gap:10px; justify-content:space-between;}
+  .hero-kicker{display:flex; align-items:center; gap:8px; font-size:.8rem; font-weight:700; letter-spacing:.14em; color:#ffb3ba; text-transform:uppercase;}
+  .hero-kicker svg{width:17px; height:17px; fill:var(--red-bright);}
+  .countdown{font-size:.82rem; color:var(--muted);}
+  .countdown b{color:var(--gold); font-variant-numeric:tabular-nums; font-weight:700;}
+  .hero h1{
+    font-family:Georgia,"Times New Roman",serif; font-weight:700;
+    font-size:clamp(1.7rem,5.4vw,2.6rem); line-height:1.15; margin:12px 0 8px;
+  }
+  .hero-meta{display:flex; flex-wrap:wrap; gap:8px; align-items:center; font-size:.85rem; color:var(--muted); margin-bottom:10px;}
+  .hero-excerpt{color:#d6d0c8; line-height:1.65; margin:0 0 18px; max-width:64ch;}
+  .hero-actions{display:flex; flex-wrap:wrap; gap:10px;}
+  .btn{
+    border:1px solid var(--border); background:var(--surface2); color:var(--text);
+    border-radius:999px; padding:10px 20px; font-weight:600; font-size:.95rem;
+    display:inline-flex; align-items:center; gap:8px;
+  }
+  .btn svg{width:17px; height:17px; fill:currentColor;}
+  .btn:active{transform:scale(.98);}
+  .btn-red{background:linear-gradient(145deg,var(--red-bright),#b3121f); border-color:#7f0d18; color:#fff; box-shadow:0 4px 18px rgba(225,29,46,.35);}
+  .btn-ghost{background:rgba(255,255,255,.05);}
+  .slots{display:flex; flex-wrap:wrap; gap:8px; margin-top:18px; padding-top:16px; border-top:1px solid rgba(255,255,255,.08);}
+  .slot{
+    display:flex; align-items:center; gap:8px; padding:8px 14px; border-radius:999px;
+    border:1px solid var(--border); background:rgba(0,0,0,.35); font-size:.86rem; color:var(--muted);
+  }
+  .slot b{color:var(--text); font-variant-numeric:tabular-nums;}
+  .slot.active{border-color:var(--red); background:var(--red-soft); color:#ffc9ce;}
+  .slot.active b{color:#fff;}
+  .slot .dot{width:7px; height:7px; border-radius:50%; background:#525252;}
+  .slot.active .dot{background:var(--red-bright); box-shadow:0 0 8px var(--red-bright);}
+
+  /* ---------- Canlı Yayın ---------- */
+  .live{
+    margin-top:18px; border:1px solid #4a1620; border-radius:20px; overflow:hidden;
+    background:
+      radial-gradient(520px 240px at 12% -60px, rgba(255,51,71,.38), transparent 65%),
+      linear-gradient(150deg,#26090f 0%, #150a0d 60%, #100c0e 100%);
+    padding:20px;
+  }
+  .live-top{display:flex; flex-wrap:wrap; align-items:center; gap:10px; justify-content:space-between;}
+  .live-kicker{display:flex; align-items:center; gap:9px; font-size:.82rem; font-weight:800; letter-spacing:.16em; color:#ffb3ba; text-transform:uppercase;}
+  @keyframes pulse{0%,100%{opacity:1;} 50%{opacity:.35;}}
+  .live-now{font-size:.84rem; color:var(--muted);}
+  .live-now b{color:var(--gold); font-weight:700;}
+  .live-main{display:flex; align-items:center; gap:18px; margin-top:16px;}
+  .live-info{min-width:0; flex:1;}
+  .live-info h1{font-family:Georgia,"Times New Roman",serif; font-size:clamp(1.45rem,4.6vw,2.1rem); line-height:1.15; margin:0 0 5px;}
+  .live-logo{
+    width:118px; height:118px; flex:0 0 118px; border-radius:50%; overflow:hidden; position:relative;
+    background:#f7ead9; border:2px solid rgba(255,122,26,.8);
+    box-shadow:0 8px 28px rgba(225,29,46,.35);
+  }
+  .live-logo img{
+    position:absolute; inset:0; width:100%; height:100%;
+    object-fit:cover; display:block;
+  }
+  .live-status{color:#d6d0c8; font-size:.95rem; line-height:1.55;}
+  /* Radyoyu Aç: tek düğmeyle dönen müzik (taş plak + müzikler) */
+  .radio-box{
+    margin-top:18px; padding:16px; border-radius:16px;
+    background:rgba(0,0,0,.38); border:1px solid rgba(255,51,71,.45);
+  }
+  .radio-now-label{font-size:.76rem; font-weight:800; letter-spacing:.12em; text-transform:uppercase; color:#ffb3ba; display:flex; align-items:center; gap:8px;}
+  .radio-now-label .dot{width:8px; height:8px; border-radius:50%; background:#525252; flex:0 0 8px;}
+  .radio-box.playing .radio-now-label .dot{background:var(--red-bright); box-shadow:0 0 9px var(--red-bright); animation:pulse 1.4s ease-in-out infinite;}
+  @media (prefers-reduced-motion:reduce){ .radio-box.playing .radio-now-label .dot{animation:none;} }
+  .radio-now-row{display:flex; align-items:center; gap:14px;}
+  .radio-now-text{min-width:0; flex:1;}
+  .radio-presenter{
+    width:64px; height:64px; flex:0 0 64px; border-radius:50%; overflow:hidden;
+    border:2px solid rgba(255,51,71,.65); background:#2a1215; display:none;
+  }
+  .radio-presenter img{width:100%; height:100%; object-fit:cover; object-position:50% 15%; display:block;}
+  .radio-box.started .radio-presenter{display:block;}
+  .radio-box.announcing .radio-presenter{border-color:var(--gold); box-shadow:0 0 0 3px rgba(232,179,75,.35);}
+  .radio-now-title{font-family:Georgia,"Times New Roman",serif; font-size:1.32rem; line-height:1.25; margin-top:4px; overflow-wrap:anywhere;}
+  .radio-now-sub{color:var(--muted); font-size:.9rem; line-height:1.5; margin-top:2px;}
+  .radio-progress{display:flex; align-items:center; gap:10px; margin-top:10px;}
+  .radio-progress input[type=range]{flex:1; accent-color:var(--red); min-height:32px; margin:0; min-width:0;}
+  .radio-controls{display:flex; flex-wrap:wrap; align-items:stretch; gap:10px; margin-top:14px;}
+  .radio-play{
+    flex:1 1 240px; min-height:68px; border-radius:999px;
+    border:1px solid #7f0d18; color:#fff;
+    background:linear-gradient(145deg,var(--red-bright),#b3121f);
+    box-shadow:0 6px 24px rgba(225,29,46,.45);
+    font-size:1.28rem; font-weight:800; letter-spacing:.01em;
+    display:inline-flex; align-items:center; justify-content:center; gap:11px; padding:14px 28px;
+  }
+  .radio-play svg{width:30px; height:30px; fill:currentColor; flex:0 0 30px;}
+  .radio-play:active{transform:scale(.985);}
+  .radio-btn{
+    border:1px solid var(--border); background:var(--surface2); color:var(--text);
+    border-radius:999px; padding:11px 18px; font-weight:700; font-size:.95rem;
+    display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:56px;
+  }
+  .radio-btn svg{width:18px; height:18px; fill:currentColor;}
+  .radio-btn:active{transform:scale(.98);}
+  .radio-btn:disabled{opacity:.38; cursor:default;}
+  .radio-status{color:#7ee2a8; font-size:.9rem; line-height:1.55; margin-top:12px; min-height:1.35em;}
+  .radio-note{color:var(--muted); font-size:.88rem; line-height:1.6; margin:10px 0 0;}
+  @media (max-width:560px){
+    .live{padding:16px 15px;}
+    .live-main{margin-top:12px;}
+    .radio-box{padding:12px 13px; margin-top:12px;}
+    .live-status{font-size:.9rem; line-height:1.45;}
+    .radio-now-sub{font-size:.84rem;}
+    .radio-now-title{font-size:1.18rem;}
+    .radio-presenter{width:52px; height:52px; flex-basis:52px;}
+    .radio-now-row{gap:11px;}
+    .radio-progress{margin-top:6px;}
+    .radio-controls{margin-top:10px; gap:8px;}
+    .radio-play{min-height:60px; font-size:1.18rem; padding:12px 20px;}
+    .radio-btn{min-height:50px; padding:10px 15px;}
+  }
+  /* Canlı yayın kutusu yayın kapalıyken dinleyicilere görünmez;
+     canlı yayın başlayınca herkese açılır. Sahibi logoya 5 kez
+     dokunup PIN girince yayın kapalıyken de sadece o cihazda görür. */
+  .live-widget{
+    display:none;
+    margin-top:18px; padding-top:16px; border-top:1px solid rgba(255,255,255,.08);
+  }
+  .live-widget.owner-visible{display:block;}
+  .live-widget .cstrEmbed{max-width:100%;}
+  .live-widget iframe{max-width:100%; border:0; border-radius:14px; display:block;}
+  /* Tek ses kuralı: başka bir bölüm çalarken canlı yayın
+     kutusunun üstü kapanır, PLAY'e basılamaz. */
+  .caster-wrap{position:relative;}
+  .caster-shield{
+    display:none; position:absolute; inset:0; z-index:5;
+    align-items:center; justify-content:center; text-align:center;
+    background:rgba(10,10,11,.82); border:1px solid rgba(255,51,71,.55);
+    border-radius:14px; padding:18px; cursor:pointer;
+    color:#ffc9ce; font-size:.95rem; font-weight:700; line-height:1.55;
+  }
+  .caster-shield.show{display:flex;}
+  .caster-release{
+    display:none; flex-wrap:wrap; align-items:center; gap:8px 12px;
+    margin-top:12px; color:#f5d9a0; font-size:.9rem; line-height:1.55;
+  }
+  .caster-release.show{display:flex;}
+  .caster-release button{
+    border:1px solid var(--border); background:var(--surface2); color:var(--text);
+    border-radius:999px; padding:8px 16px; font-size:.88rem; font-weight:700;
+  }
+  .caster-release button:active{transform:scale(.97);}
+  .owner-logo{-webkit-user-select:none; user-select:none; touch-action:manipulation; -webkit-touch-callout:none;}
+  .owner-bar{
+    display:none; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 12px;
+    margin-bottom:12px; color:#7ee2a8; font-size:.88rem; font-weight:600;
+  }
+  .owner-bar.show{display:flex;}
+  .live-on-air{
+    display:none; align-items:center; gap:9px; margin-bottom:12px;
+    color:#ffc9ce; font-size:.95rem; font-weight:700;
+  }
+  .live-on-air.show{display:flex;}
+  .live-on-air .dot{
+    width:10px; height:10px; border-radius:50%; flex:0 0 10px;
+    background:var(--red-bright); box-shadow:0 0 10px var(--red-bright);
+    animation:pulse 1.4s ease-in-out infinite;
+  }
+  @media (prefers-reduced-motion:reduce){ .live-on-air .dot{animation:none;} }
+  .owner-bar button{
+    border:1px solid var(--border); background:var(--surface2); color:var(--text);
+    border-radius:999px; padding:8px 16px; font-size:.88rem; font-weight:700;
+  }
+  .owner-bar button:active{transform:scale(.97);}
+  .pin-overlay{
+    position:fixed; inset:0; z-index:80; background:rgba(0,0,0,.74);
+    display:none; align-items:center; justify-content:center; padding:18px;
+  }
+  .pin-overlay.open{display:flex;}
+  .pin-card{
+    width:100%; max-width:340px; background:#17171a; border:1px solid #4a1620;
+    border-radius:20px; padding:22px 20px 18px; box-shadow:0 18px 50px rgba(0,0,0,.55);
+  }
+  .pin-card h2{font-family:Georgia,"Times New Roman",serif; font-size:1.35rem; margin:0 0 8px;}
+  .pin-card p{color:var(--muted); font-size:.92rem; line-height:1.6; margin:0 0 16px;}
+  .pin-card label{display:block; font-size:.82rem; font-weight:700; letter-spacing:.06em; color:#ffb3ba; margin-bottom:7px;}
+  .pin-card input{
+    width:100%; min-height:56px; border-radius:14px; border:1px solid var(--border);
+    background:var(--surface2); color:var(--text); padding:12px 16px;
+    font-size:1.5rem; font-weight:700; letter-spacing:.45em; text-align:center; outline:none;
+  }
+  .pin-card input:focus{border-color:var(--red);}
+  .pin-error{color:#ffc9ce; font-size:.9rem; line-height:1.5; min-height:1.4em; margin-top:10px;}
+  .pin-actions{display:flex; gap:10px; margin-top:8px;}
+  .pin-actions .btn{flex:1; justify-content:center;}
+  /* Netlify rozeti sayfada görünmesin */
+  img[alt*="Powered by Netlify" i], a[href*="netlify.com"][href*="badge"]{display:none !important;}
+  .live-fallback{color:var(--muted); font-size:.88rem; line-height:1.6; margin:12px 0 0;}
+  .live-fallback a{color:var(--red-bright); font-weight:600; text-decoration:none; padding:4px 0; display:inline-block;}
+
+  /* ---------- Telifsiz Müzikler (dönen liste) ---------- */
+  .music{
+    margin-top:18px; border:1px solid #4a3416; border-radius:20px; overflow:hidden;
+    background:
+      radial-gradient(520px 240px at 92% -60px, rgba(232,179,75,.28), transparent 65%),
+      linear-gradient(150deg,#211709 0%, #151009 60%, #100c0e 100%);
+    padding:20px;
+  }
+  .music-top{display:flex; flex-wrap:wrap; align-items:center; gap:10px; justify-content:space-between;}
+  .music-kicker{display:flex; align-items:center; gap:9px; font-size:.82rem; font-weight:800; letter-spacing:.16em; color:#f5d9a0; text-transform:uppercase;}
+  .music-kicker svg{width:17px; height:17px; fill:var(--gold);}
+  .music-loop{font-size:.84rem; color:var(--muted);}
+  .music-loop b{color:var(--gold); font-weight:700;}
+  .music h2{font-family:Georgia,"Times New Roman",serif; font-size:clamp(1.4rem,4.4vw,2rem); line-height:1.15; margin:14px 0 6px;}
+  .music-desc{color:#d6d0c8; font-size:.95rem; line-height:1.6; margin:0; max-width:64ch;}
+  .music-note{color:var(--muted); font-size:.86rem; line-height:1.55; margin:10px 0 0;}
+  .music-now{
+    margin-top:16px; padding:14px 16px; border-radius:14px;
+    background:rgba(0,0,0,.35); border:1px solid rgba(232,179,75,.35);
+  }
+  .music-now-label{font-size:.76rem; font-weight:800; letter-spacing:.12em; text-transform:uppercase; color:var(--gold);}
+  .music-now-title{font-family:Georgia,"Times New Roman",serif; font-size:1.28rem; line-height:1.25; margin-top:3px;}
+  .music-now-sub{color:var(--muted); font-size:.88rem; margin-top:2px;}
+  .music-progress{display:flex; align-items:center; gap:10px; margin-top:12px;}
+  .music-progress input[type=range]{flex:1; accent-color:var(--gold); min-height:32px; margin:0;}
+  .music-controls{display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-top:14px;}
+  .music-btn{
+    border:1px solid var(--border); background:var(--surface2); color:var(--text);
+    border-radius:999px; padding:11px 18px; font-weight:700; font-size:.95rem;
+    display:inline-flex; align-items:center; gap:8px; min-height:48px;
+  }
+  .music-btn svg{width:18px; height:18px; fill:currentColor;}
+  .music-btn:active{transform:scale(.98);}
+  .music-btn.main{
+    background:linear-gradient(145deg,#f0c15c,#c98a1b); border-color:#8a5f10; color:#241703;
+    padding:12px 26px; font-size:1.02rem; box-shadow:0 4px 18px rgba(232,179,75,.35);
+  }
+  .music-btn.main svg{width:21px; height:21px;}
+  .music-btn.on{color:#241703; border-color:var(--gold); background:var(--gold);}
+  .music-status{color:#7ee2a8; font-size:.9rem; line-height:1.5; margin-top:12px; min-height:1.35em;}
+  .track-list{display:flex; flex-direction:column; gap:8px; margin-top:14px;}
+  .track{
+    display:flex; align-items:center; gap:13px; width:100%; text-align:left;
+    background:rgba(0,0,0,.3); border:1px solid var(--border); border-radius:14px;
+    padding:11px 14px; color:var(--text); min-height:56px;
+  }
+  .track:active{transform:scale(.995);}
+  .track.active{border-color:var(--gold); background:linear-gradient(120deg, rgba(232,179,75,.18), rgba(0,0,0,.3) 65%);}
+  .track-num{
+    flex:0 0 36px; width:36px; height:36px; border-radius:50%;
+    border:1px solid var(--border); background:var(--surface2);
+    display:flex; align-items:center; justify-content:center;
+    font-weight:800; font-size:.9rem; color:var(--muted); font-variant-numeric:tabular-nums;
+  }
+  .track.active .track-num{background:var(--gold); border-color:var(--gold); color:#241703;}
+  .track-num svg{width:16px; height:16px; fill:currentColor;}
+  .track-body{flex:1; min-width:0;}
+  .track-name{font-weight:700; font-size:1rem; line-height:1.3;}
+  .track-sub{color:var(--muted); font-size:.84rem; line-height:1.45; margin-top:1px;}
+  .track-dur{flex:0 0 auto; color:var(--muted); font-size:.88rem; font-variant-numeric:tabular-nums;}
+  .track.active .track-dur{color:#f5d9a0; font-weight:700;}
+  .music-credit{color:var(--muted); font-size:.84rem; line-height:1.55; margin:14px 0 0;}
+  .music-credit a{color:var(--gold); font-weight:600; text-decoration:none; padding:4px 0; display:inline-block;}
+  @media (max-width:560px){
+    .music{padding:17px 15px;}
+    .music-controls{gap:8px;}
+    .music-btn{padding:10px 14px; font-size:.9rem;}
+    .music-btn.main{flex:1 1 100%; justify-content:center; padding:13px 20px;}
+    .track{gap:10px; padding:10px 12px;}
+  }
+
+  /* ---------- Taş Plak (eski 78'lik kayıtlar) ---------- */
+  .tasplak{
+    border-color:#5a3a22;
+    background:
+      radial-gradient(520px 240px at 8% -60px, rgba(214,138,74,.30), transparent 65%),
+      linear-gradient(150deg,#221409 0%, #170f08 60%, #100c0e 100%);
+  }
+  .tasplak .music-kicker{color:#f0c9a0;}
+  .tasplak .music-kicker svg{fill:#e09a55;}
+  .tasplak .music-loop b{color:#f0c9a0;}
+  .tasplak .music-now{border-color:rgba(224,154,85,.4);}
+  .tasplak .music-now-label{color:#f0c9a0;}
+  .tasplak .music-progress input[type=range]{accent-color:#e09a55;}
+  .tasplak .music-btn.main{
+    background:linear-gradient(145deg,#eaa76a,#b06a2c); border-color:#7a4a1c; color:#2a1603;
+    box-shadow:0 4px 18px rgba(224,154,85,.35);
+  }
+  .tasplak .music-btn.on{color:#2a1603; border-color:#e09a55; background:#e09a55;}
+  .tasplak .track.active{border-color:#e09a55; background:linear-gradient(120deg, rgba(224,154,85,.18), rgba(0,0,0,.3) 65%);}
+  .tasplak .track.active .track-num{background:#e09a55; border-color:#e09a55; color:#2a1603;}
+  .tasplak .track.active .track-dur{color:#f0c9a0;}
+  .tasplak .music-credit a{color:#f0c9a0;}
+  @media (min-width:760px){
+    .tasplak .track-list{display:grid; grid-template-columns:1fr 1fr;}
+  }
+
+  /* ---------- Oyun Havaları Saati (taş plak dans havaları) ---------- */
+  .oyun{
+    border-color:#14532d;
+    background:
+      radial-gradient(520px 240px at 92% -60px, rgba(45,212,191,.26), transparent 65%),
+      linear-gradient(150deg,#06231d 0%, #0a1714 60%, #100c0e 100%);
+  }
+  .oyun .music-kicker{color:#99f6e4;}
+  .oyun .music-kicker svg{fill:#2dd4bf;}
+  .oyun .music-loop b{color:#99f6e4;}
+  .oyun .radio-box{border-color:rgba(45,212,191,.5);}
+  .oyun .radio-now-label{color:#99f6e4;}
+  .oyun .radio-presenter{border-color:rgba(45,212,191,.65); background:#06231d;}
+  .oyun .radio-progress input[type=range]{accent-color:#2dd4bf;}
+  .oyun .radio-play{
+    background:linear-gradient(145deg,#2dd4bf,#0d9488); border-color:#115e59; color:#04211d;
+    box-shadow:0 6px 24px rgba(45,212,191,.35);
+  }
+  .oyun .music-btn.on{color:#04211d; border-color:#2dd4bf; background:#2dd4bf;}
+  .oyun .track.active{border-color:#2dd4bf; background:linear-gradient(120deg, rgba(45,212,191,.18), rgba(0,0,0,.3) 65%);}
+  .oyun .track.active .track-num{background:#2dd4bf; border-color:#2dd4bf; color:#04211d;}
+  .oyun .track.active .track-dur{color:#99f6e4;}
+  .oyun .music-credit a{color:#99f6e4;}
+  @media (min-width:760px){
+    .oyun .track-list{display:grid; grid-template-columns:1fr 1fr;}
+  }
+
+  /* ---------- Türküler ve CC Müzik ---------- */
+  .ccmusic{
+    border-color:#4c2a5e;
+    background:
+      radial-gradient(520px 240px at 92% -60px, rgba(192,132,252,.24), transparent 65%),
+      linear-gradient(150deg,#1d1026 0%, #140d1a 60%, #100c0e 100%);
+  }
+  .ccmusic .music-kicker{color:#e9d5ff;}
+  .ccmusic .music-kicker svg{fill:#c084fc;}
+  .ccmusic .music-loop b{color:#e9d5ff;}
+  .ccmusic .track.active{border-color:#c084fc; background:linear-gradient(120deg, rgba(192,132,252,.18), rgba(0,0,0,.3) 65%);}
+  .ccmusic .track.active .track-num{background:#c084fc; border-color:#c084fc; color:#2a1038;}
+  .ccmusic .track.active .track-dur{color:#e9d5ff;}
+  .ccmusic .music-credit a{color:#e9d5ff;}
+  .cc-filters{display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-top:16px;}
+  .cc-filters .chip.active{background:#7e22ce; border-color:#7e22ce; color:#fff;}
+  .cc-count{color:var(--muted); font-size:.86rem; margin-left:auto;}
+  .nc-badge{
+    display:inline-block; vertical-align:2px; margin-left:4px;
+    font-size:.68rem; font-weight:800; letter-spacing:.06em;
+    color:#f5d9a0; border:1px solid rgba(232,179,75,.65);
+    border-radius:999px; padding:2px 8px; background:rgba(232,179,75,.12);
+  }
+  @media (min-width:760px){
+    .ccmusic .track-list{display:grid; grid-template-columns:1fr 1fr;}
+  }
+
+  /* ---------- Spikerlerimiz ---------- */
+  .hosts{margin-top:34px;}
+  .hosts h2{font-family:Georgia,"Times New Roman",serif; font-size:1.35rem; margin:0 0 4px;}
+  .hosts .sub{color:var(--muted); font-size:.9rem; margin:0 0 16px;}
+  .host-grid{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px;}
+  .host{
+    background:var(--surface); border:1px solid var(--border); border-radius:18px;
+    overflow:hidden; display:flex; flex-direction:column;
+  }
+  .host.active{border-color:var(--red); box-shadow:0 0 0 1px var(--red) inset, 0 8px 30px rgba(225,29,46,.22);}
+  .host-photo{position:relative; aspect-ratio:16/10; overflow:hidden; background:#2a1215;}
+  .host-photo img{width:100%; height:100%; object-fit:cover; object-position:50% 18%; display:block;}
+  .host-badge{
+    position:absolute; top:12px; left:12px; display:none; align-items:center; gap:7px;
+    background:var(--red); color:#fff; font-size:.74rem; font-weight:800;
+    letter-spacing:.07em; text-transform:uppercase; border-radius:999px; padding:6px 12px;
+  }
+  .host.active .host-badge{display:inline-flex;}
+  .host .host-badge-always{display:inline-flex; background:rgba(20,10,12,.86); border:1px solid rgba(255,179,186,.55);}
+  .host-badge .dot{width:7px; height:7px; border-radius:50%; background:#fff; animation:pulse 1.4s ease-in-out infinite;}
+  @media (prefers-reduced-motion:reduce){ .host-badge .dot{animation:none;} }
+  .host-body{padding:16px 17px 17px; display:flex; flex-direction:column; gap:6px; flex:1;}
+  .host-name{font-family:Georgia,"Times New Roman",serif; font-size:1.4rem; line-height:1.15;}
+  .host-role{color:#ffb3ba; font-weight:700; font-size:.88rem;}
+  .host-times{display:flex; flex-wrap:wrap; gap:7px; margin-top:4px;}
+  .host-time{
+    border:1px solid var(--border); background:rgba(0,0,0,.3); color:var(--muted);
+    border-radius:999px; padding:6px 12px; font-size:.82rem;
+  }
+  .host-time b{color:var(--text); font-variant-numeric:tabular-nums;}
+  .host-desc{color:var(--muted); font-size:.92rem; line-height:1.6; margin:4px 0 10px; flex:1;}
+  .host-actions{display:flex; flex-wrap:wrap; align-items:center; gap:8px;}
+  .announce-btn{padding:9px 15px; font-size:.9rem;}
+  .announce-btn.playing{background:linear-gradient(145deg,#7f0d18,#5c0911); box-shadow:0 0 0 2px var(--gold) inset;}
+  .host-status{color:#7ee2a8; font-size:.86rem; line-height:1.5; flex:1 1 100%; min-height:1.3em;}
+  .intro-row{display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin:0 0 16px;}
+  .intro-row .music-toggle{font-size:.9rem; padding:9px 16px;}
+  .intro-note{color:var(--muted); font-size:.86rem; line-height:1.55; flex:1 1 240px;}
+  @media (max-width:900px){
+    .host-grid{grid-template-columns:1fr;}
+    .host{flex-direction:row;}
+    .host-photo{flex:0 0 190px; aspect-ratio:auto; min-height:100%;}
+    .host-photo img{position:absolute; inset:0;}
+  }
+  @media (max-width:640px){
+    .host-photo{flex-basis:118px;}
+    .host-photo img{position:absolute; inset:0;}
+    .host-badge{top:8px; left:8px; padding:5px 8px; font-size:.6rem; white-space:nowrap;}
+    .host-body{padding:14px 15px 15px;}
+    .host-name{font-size:1.22rem;}
+  }
+
+  /* ---------- Program akışı ---------- */
+  .prog-host{color:#ffb3ba; font-weight:700; font-size:.86rem; margin-top:3px;}
+  .schedule{margin-top:40px;}
+  .schedule h2{font-family:Georgia,"Times New Roman",serif; font-size:1.35rem; margin:0 0 4px;}
+  .schedule .sub{color:var(--muted); font-size:.9rem; margin:0 0 16px;}
+  .prog-list{display:flex; flex-direction:column; gap:9px;}
+  .prog{
+    display:flex; align-items:center; gap:16px; background:var(--surface);
+    border:1px solid var(--border); border-radius:14px; padding:13px 16px;
+  }
+  .prog.active{border-color:var(--red); background:linear-gradient(120deg, rgba(225,29,46,.16), var(--surface) 60%);}
+  .prog-time{flex:0 0 108px; font-variant-numeric:tabular-nums; font-weight:700; font-size:.95rem;}
+  .prog-time small{display:block; color:var(--muted); font-weight:500; font-size:.78rem; margin-top:1px;}
+  .prog.active .prog-time{color:#ffb3ba;}
+  .prog-body{flex:1; min-width:0;}
+  .prog-name{font-weight:700; font-size:1rem;}
+  .prog-desc{color:var(--muted); font-size:.88rem; line-height:1.5; margin-top:2px;}
+  .prog-badge{
+    flex:0 0 auto; font-size:.72rem; font-weight:800; letter-spacing:.08em; text-transform:uppercase;
+    color:#fff; background:var(--red); border-radius:999px; padding:5px 11px; display:none;
+  }
+  .prog.active .prog-badge{display:inline-block;}
+  @media (max-width:560px){
+    .prog{gap:12px; padding:12px 13px;}
+    .prog-time{flex-basis:86px; font-size:.88rem;}
+    .live-main{gap:12px;}
+    .live-logo{width:66px; height:66px; flex-basis:66px;}
+    .live-info h1{font-size:1.22rem;}
+    .brand-mark{width:50px; height:50px; flex-basis:50px;}
+  }
+
+  /* ---------- Arama + filtre ---------- */
+  .tools{margin-top:26px;}
+  .search{position:relative;}
+  .search svg{position:absolute; left:15px; top:50%; transform:translateY(-50%); width:19px; height:19px; fill:var(--muted); pointer-events:none;}
+  .search input{
+    width:100%; min-height:50px; border-radius:14px; border:1px solid var(--border);
+    background:var(--surface); color:var(--text); padding:12px 16px 12px 44px; font-size:1rem; outline:none;
+  }
+  .search input:focus{border-color:var(--red);}
+  .search input::placeholder{color:#78716c;}
+  .chips{display:flex; flex-wrap:wrap; gap:8px; margin-top:14px;}
+  .chip{
+    border:1px solid var(--border); background:var(--surface); color:var(--muted);
+    border-radius:999px; padding:9px 17px; font-size:.92rem; font-weight:600;
+    display:inline-flex; align-items:center; gap:7px;
+  }
+  .chip .cdot{width:8px; height:8px; border-radius:50%;}
+  .chip.active{background:var(--red); border-color:var(--red); color:#fff;}
+  .chip:active{transform:scale(.97);}
+  .list-head{display:flex; align-items:baseline; justify-content:space-between; gap:12px; margin:26px 0 14px;}
+  .list-head h2{font-family:Georgia,"Times New Roman",serif; font-size:1.35rem; margin:0;}
+  .list-head span{color:var(--muted); font-size:.86rem; white-space:nowrap;}
+
+  /* ---------- Hikaye kartları ---------- */
+  .grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:14px;}
+  @media (max-width:640px){ .grid{grid-template-columns:1fr;} }
+  .card{
+    background:var(--surface); border:1px solid var(--border); border-radius:16px;
+    padding:17px 17px 14px; display:flex; flex-direction:column; gap:8px;
+  }
+  .card.playing{border-color:var(--red); box-shadow:0 0 0 1px var(--red) inset;}
+  .card-top{display:flex; align-items:center; justify-content:space-between; gap:8px;}
+  .badge{
+    display:inline-flex; align-items:center; gap:6px; font-size:.74rem; font-weight:700;
+    letter-spacing:.05em; text-transform:uppercase; color:var(--muted);
+  }
+  .badge .cdot{width:8px; height:8px; border-radius:50%;}
+  .fav{
+    width:40px; height:40px; min-height:40px; border-radius:50%; border:1px solid var(--border);
+    background:transparent; display:flex; align-items:center; justify-content:center; flex:0 0 40px;
+  }
+  .fav svg{width:18px; height:18px; fill:none; stroke:var(--muted); stroke-width:2;}
+  .fav.on{border-color:var(--red); background:var(--red-soft);}
+  .fav.on svg{fill:var(--red-bright); stroke:var(--red-bright);}
+  .card h3{font-family:Georgia,"Times New Roman",serif; font-size:1.16rem; line-height:1.3; margin:0;}
+  .card p{margin:0; color:var(--muted); font-size:.92rem; line-height:1.6; flex:1;
+    display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden;}
+  .card-foot{display:flex; align-items:center; gap:8px; margin-top:6px;}
+  .dur{font-size:.82rem; color:var(--muted); margin-right:auto; display:inline-flex; align-items:center; gap:5px;}
+  .dur svg{width:14px; height:14px; fill:var(--muted);}
+  .mini{
+    border:1px solid var(--border); background:var(--surface2); color:var(--text);
+    border-radius:999px; padding:8px 15px; font-size:.88rem; font-weight:600;
+    display:inline-flex; align-items:center; gap:6px;
+  }
+  .mini svg{width:14px; height:14px; fill:currentColor;}
+  .mini.red{background:var(--red); border-color:var(--red); color:#fff;}
+  .mini:active{transform:scale(.97);}
+  .empty{
+    text-align:center; color:var(--muted); padding:44px 16px; border:1px dashed var(--border);
+    border-radius:16px; line-height:1.7;
+  }
+
+  /* ---------- Hakkında ---------- */
+  .about{margin:40px 0 8px; background:var(--surface); border:1px solid var(--border); border-radius:18px; padding:22px 20px;}
+  .about h2{font-family:Georgia,"Times New Roman",serif; margin:0 0 10px; font-size:1.3rem;}
+  .about p{color:#d6d0c8; line-height:1.7; margin:0 0 12px; max-width:68ch;}
+  .about-rows{display:flex; flex-wrap:wrap; gap:10px 28px; margin-top:14px; padding-top:14px; border-top:1px solid var(--border); font-size:.92rem;}
+  .about-rows span{color:var(--muted);}
+  .about-rows b{color:var(--text); font-weight:600;}
+  .about a{color:var(--red-bright); text-decoration:none; font-weight:600; padding:6px 0; display:inline-block;}
+  .foot-sig{text-align:center; color:var(--muted); font-size:.84rem; padding:22px 0 6px;}
+  .foot-sig b{color:var(--text);}
+
+  /* ---------- Okuma görünümü ---------- */
+  .reader{
+    position:fixed; inset:0; z-index:60; background:rgba(0,0,0,.72);
+    display:none; align-items:flex-end; justify-content:center;
+  }
+  .reader.open{display:flex;}
+  .sheet{
+    background:#121214; width:100%; max-width:760px; max-height:92dvh; overflow-y:auto;
+    border-radius:22px 22px 0 0; border:1px solid var(--border); border-bottom:none;
+    padding:14px 22px calc(26px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    animation:rise .25s ease;
+  }
+  @media (min-width:760px){
+    .reader{align-items:center; padding:24px;}
+    .sheet{border-radius:22px; border-bottom:1px solid var(--border); max-height:88dvh;}
+  }
+  @keyframes rise{from{transform:translateY(26px); opacity:.4;} to{transform:none; opacity:1;}}
+  @media (prefers-reduced-motion:reduce){ .sheet{animation:none;} html{scroll-behavior:auto;} }
+  .sheet-bar{display:flex; align-items:center; justify-content:space-between; gap:10px; position:sticky; top:-14px; background:#121214; padding:8px 0 10px; z-index:2;}
+  .sheet-bar .badge{font-size:.78rem;}
+  .sheet-actions{display:flex; gap:8px; align-items:center;}
+  .icon-btn{
+    width:42px; height:42px; min-height:42px; border-radius:50%; border:1px solid var(--border);
+    background:var(--surface2); color:var(--text); display:flex; align-items:center; justify-content:center;
+  }
+  .icon-btn svg{width:18px; height:18px; fill:currentColor;}
+  .sheet h2{font-family:Georgia,"Times New Roman",serif; font-size:clamp(1.5rem,4.6vw,2rem); line-height:1.25; margin:6px 0 6px;}
+  .sheet-meta{color:var(--muted); font-size:.88rem; margin-bottom:16px;}
+  .sheet .listen-row{display:flex; flex-wrap:wrap; gap:10px; margin-bottom:20px;}
+  .story-text{font-family:Georgia,"Times New Roman",serif; font-size:1.13rem; line-height:1.85; color:#ece7de;}
+  .story-text p{margin:0 0 1.1em;}
+  .story-text .sent{border-radius:4px; padding:1px 2px; transition:background .2s;}
+  .story-text .sent.now{background:rgba(225,29,46,.32); color:#fff;}
+
+  /* ---------- Oynatıcı barı ---------- */
+  .player{
+    position:fixed; left:0; right:0; bottom:0; z-index:50;
+    background:rgba(16,16,18,.97); backdrop-filter:blur(12px);
+    border-top:1px solid #3d1420;
+    padding:10px 0 calc(10px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+  }
+  .player-in{max-width:1060px; margin:0 auto; padding:0 16px;}
+  .p-row1{display:flex; align-items:center; gap:10px;}
+  .p-title{flex:1; min-width:0;}
+  .p-title .t{font-weight:700; font-size:.98rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .p-title .s{font-size:.78rem; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .p-btn{
+    width:48px; height:48px; min-height:48px; border-radius:50%; flex:0 0 48px;
+    border:1px solid var(--border); background:var(--surface2); color:var(--text);
+    display:flex; align-items:center; justify-content:center;
+  }
+  .p-btn svg{width:20px; height:20px; fill:currentColor;}
+  .p-btn.main{width:56px; height:56px; flex-basis:56px; background:linear-gradient(145deg,var(--red-bright),#b3121f); border-color:#7f0d18; color:#fff; box-shadow:0 4px 18px rgba(225,29,46,.4);}
+  .p-btn.main svg{width:24px; height:24px;}
+  .p-btn:disabled{opacity:.38; cursor:default;}
+  .p-progress{display:flex; align-items:center; gap:10px; margin-top:8px;}
+  .p-time{font-size:.78rem; color:var(--muted); font-variant-numeric:tabular-nums; min-width:34px; text-align:center;}
+  .p-progress input[type=range]{flex:1; accent-color:var(--red); min-height:32px; margin:0;}
+  .p-progress input[type=range]:disabled{opacity:.4;}
+  .p-row2{display:flex; flex-wrap:wrap; align-items:center; gap:8px 14px; margin-top:9px;}
+  .p-label{font-size:.8rem; color:var(--muted); font-weight:600;}
+  .p-select{
+    background:var(--surface2); color:var(--text); border:1px solid var(--border);
+    border-radius:999px; padding:8px 12px; font-size:.86rem; font-weight:600; min-height:38px;
+  }
+  .music-toggle{
+    display:inline-flex; align-items:center; gap:7px; border:1px solid var(--border);
+    background:var(--surface2); color:var(--muted); border-radius:999px; padding:8px 15px;
+    font-size:.86rem; font-weight:600; min-height:38px;
+  }
+  .music-toggle svg{width:16px; height:16px; fill:currentColor;}
+  .music-toggle.on{color:#fff; border-color:var(--red); background:var(--red-soft);}
+  .music-toggle.warn{color:#ffb3ba; border-color:var(--red);}
+  .p-notice{
+    margin-top:9px; padding:8px 12px; border-radius:11px; font-size:.82rem; line-height:1.5;
+    background:rgba(232,179,75,.13); color:#f5d9a0; border:1px solid rgba(232,179,75,.35);
+  }
+  .p-notice.error{background:var(--red-soft); color:#ffc9ce; border-color:rgba(255,51,71,.45);}
+  .p-notice[hidden]{display:none;}
+  body.has-p-notice{
+    padding-bottom:calc(var(--player-h) + 58px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)) + 12px);
+  }
+
+  .vol{display:inline-flex; align-items:center; gap:8px;}
+  .vol input[type=range]{width:96px; accent-color:var(--red); min-height:38px;}
+  @media (max-width:560px){
+    :root{--player-h:200px;}
+    .vol input[type=range]{width:70px;}
+    .p-btn{width:44px; height:44px; flex-basis:44px;}
+    .p-btn.main{width:52px; height:52px; flex-basis:52px;}
+    .p-row2{gap:7px 10px; margin-top:7px;}
+    .music-toggle{padding:7px 13px;}
+  }
+
+
+  /* Dinleyici sayfası ekleri */
+  body{padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));}
+  .volume-row{display:flex; align-items:center; gap:10px; margin-top:14px;}
+  .vol-label{color:var(--muted); font-size:.9rem; font-weight:600;}
+  .vol-btn{width:44px; height:44px; flex:0 0 44px; border-radius:50%; border:1px solid var(--border);
+    background:var(--surface2); color:var(--text); font-size:1.35rem; font-weight:700; line-height:1;}
+  .vol-btn:active{transform:scale(.96);}
+  .volume-row input[type=range]{flex:1; min-width:0; accent-color:var(--red); height:36px;}
+  .vol-pct{color:var(--muted); font-variant-numeric:tabular-nums; min-width:3.2em; text-align:right;}
+  .promo{margin-top:18px; border:1px solid #3d1420; border-radius:20px; padding:20px;
+    background:radial-gradient(520px 240px at 12% -40px, rgba(255,122,26,.22), transparent 65%),
+    linear-gradient(150deg,#221014 0%, #140d10 60%, #100c0e 100%);
+    display:flex; gap:20px; align-items:center; flex-wrap:wrap;}
+  .promo-photos{display:flex; gap:12px;}
+  .promo-photos figure{margin:0; text-align:center;}
+  .promo-photos img{width:104px; height:104px; object-fit:cover; border-radius:50%;
+    border:3px solid rgba(255,51,71,.65); display:block;}
+  .promo-photos figcaption{margin-top:6px; font-weight:700;}
+  .promo-text{flex:1; min-width:240px;}
+  .promo-text h2{margin:0 0 8px; font-size:1.45rem;}
+  .promo-text p{color:#d6d0c8; line-height:1.65; margin:0 0 14px;}
+  .radio-play,#promoPlay{background:linear-gradient(145deg,#ff3347,#b3121f); color:#fff; border-color:#7f0d18;}
+  @media (max-width:560px){
+    .promo{flex-direction:column; justify-content:center; text-align:center;}
+    .promo-photos{justify-content:center; flex-wrap:wrap;}
+    .promo-photos img{width:84px; height:84px;}
+    .promo-text{min-width:0; width:100%;}
+    #promoPlay{max-width:100%;}
+  }
+
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap head-in">
+    <div class="brand">
+      <div class="brand-mark">
+        <img src="assets/vrijdag-fm-cuma-fm-logo.webp" alt="Vrijdag FM - Cuma FM logosu: lale, radyo kulesi ve müzik notası" />
+      </div>
+      <div>
+        <div class="brand-name">VRIJDAG <span class="o">FM</span> <span class="dash">-</span> CUMA <span class="r">FM</span></div>
+        <div class="brand-sub">Canlı Yayın · Müzik · Hikaye Saati</div>
+      </div>
+    </div>
+    <div class="head-sig"><b>VitesHub</b><br>made by C.Er</div>
+  </div>
+</header>
+<main class="wrap">
+  <!-- Canlı Yayın -->
+  <section class="live" aria-label="Canlı Yayın">
+    <div class="live-top">
+      <div class="live-kicker">Canlı Yayın</div>
+      <div class="live-now" id="liveNow"></div>
+    </div>
+    <div class="live-main">
+      <div class="live-info">
+        <h1>Vrijdag FM - Cuma FM Canlı</h1>
+        <div class="live-status"><b>Radyoyu Aç</b>'a basın: herkes aynı parçayı aynı yerinden dinler. <b>Elif</b>, <b>Lale</b> ve <b>Cuma</b> sırayla anons yapar; arada hikaye/fıkra ve istasyon tanıtımları olur, 07.00–22.00 arası her saat başında haberler verilir. Canlı yayın başlayınca kutu burada kendiliğinden açılır.</div>
+      </div>
+      <div class="live-logo">
+        <img src="assets/vrijdag-fm-cuma-fm-logo.webp" alt="Vrijdag FM - Cuma FM logosu: turuncu-kırmızı lale, radyo kulesi, müzik notası ve iki isim" />
+      </div>
+    </div>
+    <div class="radio-box" id="radioBox">
+      <div class="radio-now-row">
+        <div class="radio-presenter"><img id="radioPresenterImg" src="assets/spiker-elif.webp" alt="" /></div>
+        <div class="radio-now-text">
+          <div class="radio-now-label"><span class="dot"></span><span id="radioNowLabel">Şu an yayında</span></div>
+          <div class="radio-now-title" id="radioNowTitle">Radyo akışı hazır</div>
+          <div class="radio-now-sub" id="radioNowSub">102 parça · herkes aynı parçayı aynı yerinden dinler</div>
+        </div>
+      </div>
+      <div class="radio-progress">
+        <span class="p-time" id="radioElapsed">0:00</span>
+        <input type="range" id="radioSeek" min="0" max="1000" value="0" aria-label="Radyo parça ilerlemesi" disabled />
+        <span class="p-time" id="radioDuration">0:00</span>
+      </div>
+      <div class="radio-controls">
+        <button class="radio-play" id="radioPlay" aria-pressed="false">
+          <svg viewBox="0 0 24 24" id="radioPlayIcon"><path d="M8 5v14l11-7z"/></svg>
+          <span id="radioPlayLabel">Radyoyu Aç</span>
+        </button>
+        <button class="radio-btn" id="radioStop" aria-label="Radyoyu durdur" disabled>
+          <svg viewBox="0 0 24 24"><path d="M6 6h12v12H6z"/></svg> Durdur
+        </button>
+      </div>
+
+      <div class="volume-row">
+        <button class="vol-btn" id="volDown" type="button" aria-label="Sesi azalt">−</button>
+        <span class="vol-label" aria-hidden="true">Ses</span>
+        <input type="range" id="radioVolume" min="0" max="100" value="100" aria-label="Radyo ses seviyesi" />
+        <button class="vol-btn" id="volUp" type="button" aria-label="Sesi artır">+</button>
+        <span class="vol-pct" id="volPct">%100</span>
+      </div>
+      <div class="radio-status" id="radioStatus" role="status" aria-live="polite"></div>
+      <p class="radio-note"><b>Radyoyu Aç</b>'a basın; akışa o anki yerinden katılırsınız, herkes aynı parçayı aynı yerinden dinler. Elif, Lale ve Cuma her parçayı sırayla anons eder; arada hikaye/fıkra bölümleri ve istasyon tanıtımları olur. 07.00–22.00 arası her saat başında haber bülteni verilir (12.00 ve 17.00'de uzun bülten), her gece <b>22.00–02.00</b> arası <b>DJ Saati</b> çalar. Duraklatıp devam ederseniz akışın o anki yerine dönersiniz.</p>
+    </div>
+    <!-- Canlı yayın kutusu: yayın kapalıyken gizli, canlıda herkese açık;
+         sahibi logoya 5 dokunuş + PIN ile her zaman görebilir -->
+    <div class="live-widget" id="liveWidget" aria-hidden="true">
+      <div class="live-on-air" id="liveOnAirBanner">
+        <span class="dot"></span><span>Canlı yayın açık — dinlemek için PLAY'e basın.</span>
+      </div>
+      <div class="caster-wrap">
+        <div class="cstrEmbed" data-type="newStreamPlayer" data-publicToken="c99f075a-9845-4749-9053-f4edae7dc161" data-theme="dark" data-color="DD462B" data-channelId="" data-rendered="false">
+<a href="https://www.caster.fm">Shoutcast Hosting</a> <a href="https://www.caster.fm">Stream Hosting</a> <a href="https://www.caster.fm">Radio Server Hosting</a></div>
+        <div class="caster-shield" id="casterShield" role="button" tabindex="0" aria-label="Canlı yayın şu an başlatılamaz">
+          <span id="casterShieldText">Önce çalanı durdurun: başka bir ses çalıyor, canlı yayın üstüne binmez. Çalanı duraklatıp tekrar deneyin.</span>
+        </div>
+      </div>
+      <div class="caster-release" id="casterRelease">
+        <span>Canlı yayını dinlediniz; başka bir ses başlatmadan önce canlı yayını kutudan durdurun, sonra düğmeye basın.</span>
+        <button id="casterReleaseBtn" type="button">Canlı yayın durdu, diğer sesleri aç</button>
+      </div>
+      <p class="live-fallback">Oynatıcı açılmazsa istasyon sayfasından dinleyebilirsiniz: <a href="https://vrijdagfm.ismyradio.com" target="_blank" rel="noopener" id="casterFallbackLink">vrijdagfm.ismyradio.com</a></p>
+    </div>
+  </section>
+
+
+
+  <!-- İstasyon tanıtımı -->
+  <section class="promo" aria-label="İstasyon tanıtımı">
+    <div class="promo-photos">
+      <figure><img src="assets/spiker-elif.webp" alt="Elif: kulaklıklı, mikrofon başında gündüz spikeri" /><figcaption>Elif</figcaption></figure>
+      <figure><img src="assets/spiker-lale.webp" alt="Lale: saçında kırmızı lale, kulaklıklı akşam spikeri" /><figcaption>Lale</figcaption></figure>
+      <figure><img src="assets/dinleyici-0f29d17b2d17.webp" alt="Cuma: kulaklıklı, mikrofon başında erkek müzik spikeri" /><figcaption>Cuma</figcaption></figure>
+      <figure><img src="assets/dinleyici-96135c0f9255.webp" alt="Cuma: İstanbul Boğazı ve Galata Kulesi fonunda, kulaklıklı, mikrofon başında" /><figcaption>Cuma · İstanbul</figcaption></figure>
+    </div>
+    <div class="promo-text">
+      <h2>Vrijdag FM - Cuma FM</h2>
+      <p>Hollanda'dan Türkçe radyonuz: türküler, taş plaklar, oyun havaları, hikaye ve fıkralar, saat başı haberler ve gece DJ Saati — hepsi tek radyoda. Spikerlerimiz <b>Elif</b>, <b>Lale</b> ve <b>Cuma</b> gün boyu sizinle.</p>
+      <button class="btn btn-red" id="promoPlay" type="button" aria-pressed="false">
+        <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg> Tanıtımı dinle
+      </button>
+      <span class="host-status" id="promoStatus" aria-live="polite"></span>
+    </div>
+  </section>
+
+  <section class="hosts" aria-label="Spikerlerimiz">
+    <h2>Spikerlerimiz</h2>
+    <p class="sub">Vrijdag FM - Cuma FM'in üç sanal spikeri: gündüz Elif, akşam Lale ve müzik aralarında erkek spikerimiz Cuma sizinle. <b>Radyoyu Aç</b> çalarken Elif, Lale ve Cuma sırayla konuşurlar; sıradaki parçanın adını söyleyip hakkında kısaca bilgi verirler, sonra müzik başlar. Sesleri sabit kayıtlardır; her anonsda hep aynı ses duyulur, hiç değişmez. Günün saatine göre yayında olan Elif veya Lale kırmızı ile işaretlenir.</p>
+    <div class="host-grid">
+      <article class="host" id="host-elif">
+        <div class="host-photo">
+          <img src="assets/spiker-elif.webp" alt="Elif: kulaklıklı, mikrofon başında gülümseyen gündüz spikeri" />
+          <span class="host-badge"><span class="dot"></span> Şu an yayında</span>
+        </div>
+        <div class="host-body">
+          <div class="host-name">Elif</div>
+          <div class="host-role">Gündüz spikeri</div>
+          <div class="host-times">
+            <span class="host-time"><b>09.00</b> Hikaye Saati</span>
+            <span class="host-time"><b>14.00</b> Hikaye Saati</span>
+            <span class="host-time">Fıkralar</span>
+          </div>
+          <p class="host-desc">Sabah ve öğlen Hikaye Saati'ni sunar; Nasreddin Hoca fıkraları ve masallarla güne neşe katar.</p>
+          <div class="host-actions">
+            <button class="btn btn-red announce-btn" data-host="elif" data-kind="karsilama" aria-pressed="false">
+              <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg> Karşılama
+            </button>
+            <button class="btn btn-red announce-btn" data-host="elif" data-kind="hikaye" aria-pressed="false">
+              <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg> Hikaye Saati girişi
+            </button>
+            <button class="btn btn-red announce-btn" data-host="elif" data-kind="fikra" aria-pressed="false">
+              <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg> Fıkra girişi
+            </button>
+            <span class="host-status" id="announceStatus-elif" aria-live="polite"></span>
+          </div>
+        </div>
+      </article>
+      <article class="host" id="host-lale">
+        <div class="host-photo">
+          <img src="assets/spiker-lale.webp" alt="Lale: saçında kırmızı lale, kulaklıklı, mikrofon başında akşam spikeri" />
+          <span class="host-badge"><span class="dot"></span> Şu an yayında</span>
+        </div>
+        <div class="host-body">
+          <div class="host-name">Lale</div>
+          <div class="host-role">Akşam spikeri</div>
+          <div class="host-times">
+            <span class="host-time"><b>21.00</b> Hikaye Saati</span>
+            <span class="host-time">Müzik programı</span>
+          </div>
+          <p class="host-desc">Akşam hikayesini ve müzik programını sunar; gurbet türküleri ve sakin akşam sohbetiyle geceye eşlik eder.</p>
+          <div class="host-actions">
+            <button class="btn btn-red announce-btn" data-host="lale" data-kind="karsilama" aria-pressed="false">
+              <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg> Karşılama
+            </button>
+            <button class="btn btn-red announce-btn" data-host="lale" data-kind="aksam" aria-pressed="false">
+              <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg> Akşam programı girişi
+            </button>
+            <button class="btn btn-red announce-btn" data-host="lale" data-kind="kapanis" aria-pressed="false">
+              <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg> Kapanış
+            </button>
+            <span class="host-status" id="announceStatus-lale" aria-live="polite"></span>
+          </div>
+        </div>
+      </article>
+      <article class="host" id="host-cuma">
+        <div class="host-photo">
+          <img src="assets/dinleyici-0f29d17b2d17.webp" alt="Cuma: kulaklıklı, mikrofon başında gülümseyen erkek müzik spikeri" />
+          <span class="host-badge host-badge-always"><span class="dot"></span> Müzik arası</span>
+        </div>
+        <div class="host-body">
+          <div class="host-name">Cuma</div>
+          <div class="host-role">Erkek müzik spikeri</div>
+          <div class="host-times">
+            <span class="host-time"><b>Radyoyu Aç</b> anonsları</span>
+            <span class="host-time">Taş plak + müzik + türküler</span>
+          </div>
+          <p class="host-desc">Elif ve Lale ile sırayla müzik aralarında konuşur; taş plakları ve parçaları sıcak, neşeli sesiyle tanıtır.</p>
+          <div class="host-actions">
+            <button class="btn btn-red announce-btn" data-host="cuma" data-kind="karsilama" aria-pressed="false">
+              <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg> Karşılama
+            </button>
+            <span class="host-status" id="announceStatus-cuma" aria-live="polite"></span>
+          </div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+
+  <!-- Program akışı -->
+  <section class="schedule" aria-label="Program akışı">
+    <h2>Program Akışı</h2>
+    <p class="sub">Vrijdag FM - Cuma FM'de gün boyu neler var? Şu an yayında olan program kırmızı ile işaretlenir. 07.00–22.00 arası her saat başında haber bülteni Radyoyu Aç akışına girer; gece 22.00–07.00 arası haber yoktur.</p>
+    <div class="prog-list" id="progList"></div>
+  </section>
+
+  <!-- Hakkında -->
+  <section class="about">
+    <h2>Hakkında</h2>
+    <p><b>Vrijdag FM - Cuma FM</b>, Hollanda'dan Türkçe canlı konuşma, hikaye ve müziğin bir arada olduğu kişisel radyonuzdur. Vrijdag, Hollandaca'da Cuma demektir; iki isim de aynı günün adıdır. Canlı yayında Cuma'nın sesi, müzik ve sohbet; her gün <b>09.00</b>, <b>14.00</b> ve <b>21.00</b>'de Hikaye Saati'nde günün hikayesi öne çıkar.</p>
+    <p>Nasreddin Hoca fıkraları, Anadolu masalları, ibretlik hikayeler, gurbet hikayeleri ve çocuk hikayeleri radyo akışında Elif'in sesiyle bölümler halinde verilir; türküler, taş plaklar ve oyun havaları gün boyu sürer, gece DJ Saati ile devam eder.</p>
+    <div class="about-rows">
+      <div><span>Sürüm:</span> <b>1.0</b></div>
+      <div><span>Geri dönüş:</span> <a href="mailto:Viteshup@gmail.com">Viteshup@gmail.com</a></div>
+      <div><span>Müzikler:</span> <b>Kevin MacLeod (incompetech.com) — CC BY 4.0</b></div>
+      <div><span>Türküler ve CC Müzik:</span> <b>Elijah K, Dilating Times, Eric van der Westen, Ehl-i Keyif, Turku (Nomads of the Silk Road) — Free Music Archive, Creative Commons (NC parçalar işaretli)</b></div>
+      <div><span>Taş plak:</span> <b>Internet Archive 78rpm koleksiyonu</b></div>
+      <div><span>Azeri müziği:</span> <b>Cabbar Qaryağdı, Xan Şuşinski, Bala Melikyan, Sadıkov &amp; Gurban Pirimov — Wikimedia Commons / Internet Archive 78rpm, kamu malı</b></div>
+      <div><span>Türk Dünyası:</span> <b>Karim Zokirov, Bahriev Shahruz (CC0), Geleneksel Özbek Müziği (Teddyboum123, CC BY-SA 3.0), M. Rakhmankulova, D. Nurmukhametova, Magafur Khismatullin, Kaxgar Kizi — Chirayliq (CC BY-SA) — Wikimedia Commons / Internet Archive 78rpm</b></div>
+      <div><span>DJ Saati:</span> <b>Her gece 22.00–02.00 · Kevin MacLeod (incompetech.com) CC BY 4.0 ve Free Music Archive DJ sanatçıları, Creative Commons (NC parçalar işaretli)</b></div>
+      <div><span>İmza:</span> <b>VitesHub — made by C.Er</b></div>
+    </div>
+  </section>
+
+  <div class="foot-sig"><b>VitesHub</b> — made by C.Er</div>
+
+</main>
+<script>
+
+function $(id){ return document.getElementById(id); }
+function esc(s){ return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+function storyFile(id){ return "assets/hikaye-" + (id < 10 ? "0" : "") + id + ".mp3"; }
+function fmtTime(sec){
+  if(!isFinite(sec) || sec < 0) sec = 0;
+  var m = Math.floor(sec / 60), ss = Math.floor(sec % 60);
+  return m + ":" + (ss < 10 ? "0" : "") + ss;
+}
+var STORIES = [
+{ id:1, title:"Vites Boşa Düştü", cat:"Fıkralar" },
+{ id:2, title:"Hoca'nın Akıllı Telefonu", cat:"Fıkralar" },
+{ id:3, title:"Hoca ve Yağmur", cat:"Fıkralar" },
+{ id:4, title:"Hoca Pazarda Sessizlik Satar", cat:"Fıkralar" },
+{ id:5, title:"Hoca'nın Tatlı Çorbası", cat:"Fıkralar" },
+{ id:6, title:"Küçük Çoban ve Ay", cat:"Masallar" },
+{ id:7, title:"Altın Buğday Tarlası", cat:"Masallar" },
+{ id:8, title:"Kurnaz Tilki ile Yaşlı Kaplumbağa", cat:"Masallar" },
+{ id:9, title:"Dağın Ardındaki Köy", cat:"Masallar" },
+{ id:10, title:"Kırık Testi", cat:"İbretlik" },
+{ id:11, title:"Son Kuruş", cat:"İbretlik" },
+{ id:12, title:"Yaşlı Adam ve Fidan", cat:"İbretlik" },
+{ id:13, title:"Komşunun Hakkı", cat:"İbretlik" },
+{ id:14, title:"Rotterdam'da Bir Akşam", cat:"Gurbet" },
+{ id:15, title:"Tren İstasyonunda Veda", cat:"Gurbet" },
+{ id:16, title:"Annenin Mektubu", cat:"Gurbet" },
+{ id:17, title:"Gece Vardiyası", cat:"Gurbet" },
+{ id:18, title:"Minik Serçe Uçmayı Öğreniyor", cat:"Çocuk" },
+{ id:19, title:"Cesur Tavşan Pıtırcık", cat:"Çocuk" },
+{ id:20, title:"Bulutların Üstünde Bir Gün", cat:"Çocuk" }
+];
+/* Tek ses kuralı: radyo, spiker anonsu, tanıtım ve canlı yayın
+   üst üste binmez; biri çalarken diğeri başlatılamaz. */
+var casterAssumedPlaying = false;
+var promoPlaying = false;
+function activeAudioSource(except){
+  var allow = except == null ? [] : (Array.isArray(except) ? except : [except]);
+  function ok(id){ return allow.indexOf(id) === -1; }
+  if(ok("caster") && casterAssumedPlaying) return { id:"caster", label:"Canlı yayın" };
+  if(ok("radio") && typeof radioPlaying !== "undefined" && radioPlaying)
+    return { id:"radio", label:"Radyo akışı" };
+  if(ok("announce") && typeof announcePlayingKey !== "undefined" && announcePlayingKey)
+    return { id:"announce", label:"Spiker anonsu" };
+  if(ok("promo") && promoPlaying) return { id:"promo", label:"İstasyon tanıtımı" };
+  return null;
+}
+function singleAudioWarning(src){
+  if(src.id === "caster")
+    return "Önce çalanı durdurun: canlı yayın çalıyor olabilir; iki ses üst üste binmesin diye bu bölüm başlatılmadı. Canlı yayını kutudan durdurup \u201CCanlı yayın durdu\u201D düğmesine basın.";
+  return "Önce çalanı durdurun: " + src.label + " çalıyor; iki ses üst üste binmesin diye bu bölüm başlatılmadı. Çalanı duraklatıp veya durdurup tekrar deneyin.";
+}
+function blockIfOtherAudio(except, setStatus){
+  var src = activeAudioSource(except);
+  if(!src) return false;
+  if(setStatus) setStatus(singleAudioWarning(src));
+  syncCasterShield();
+  return true;
+}
+function blockIfRadioFlow(setStatus){
+  if(!(typeof radioPlaying !== "undefined" && radioPlaying &&
+       typeof radioSynced !== "undefined" && radioSynced)) return false;
+  if(setStatus) setStatus(singleAudioWarning({ id:"radio", label:"Radyo akışı" }));
+  return true;
+}
+function syncCasterShield(){
+  var shield = $("casterShield");
+  if(!shield) return;
+  var src = activeAudioSource("caster");
+  shield.classList.toggle("show", !!src);
+  if(src){
+    $("casterShieldText").textContent = "Önce çalanı durdurun: " + src.label +
+      " çalıyor, canlı yayın üstüne binmez. Çalanı duraklatıp veya durdurup tekrar deneyin.";
+  }
+  $("casterRelease").classList.toggle("show", casterAssumedPlaying);
+}
+/* Kilit ekranı / medya düğmeleri */
+var mediaActive = "radio";
+function updateMediaSession(){
+  if(!("mediaSession" in navigator)) return;
+  try{
+    var seg = (typeof radioSegment !== "undefined") ? radioSegment : null;
+    navigator.mediaSession.metadata = new MediaMetadata({
+      title: seg ? seg.title : "Vrijdag FM - Cuma FM",
+      artist: seg ? (seg.presenter + " · Vrijdag FM - Cuma FM") : "Vrijdag FM - Cuma FM",
+      album: "Vrijdag FM - Cuma FM",
+      artwork: [{ src:"assets/vrijdag-fm-cuma-fm-logo.webp", sizes:"512x512", type:"image/webp" }]
+    });
+    navigator.mediaSession.playbackState =
+      (typeof radioPlaying !== "undefined" && radioPlaying) ? "playing" : "paused";
+    navigator.mediaSession.setActionHandler("play", function(){ playRadio(); });
+    navigator.mediaSession.setActionHandler("pause", function(){ pauseRadio(); });
+    navigator.mediaSession.setActionHandler("stop", function(){ stopRadio(); });
+  }catch(e){}
+}
+
+
+/* Canlı yayın kutusu: yayın kapalıyken gizli, canlıda herkese açılır.
+   Durum, Caster widget'ının da yokladığı herkese açık adresten
+   20 saniyede bir kontrol edilir; kısa kesintide hemen kapanmasın
+   diye üst üste 2 kapalı sonucu beklenir. */
+var CASTER_STATUS_URL = "https://morcast.caster.fm:14920/admin/publicstats.json";
+var casterEmbedLoaded = false;
+var liveBroadcastOn = false;
+var liveOfflineStreak = 0;
+var liveCheckInFlight = false;
+function loadCasterEmbed(){
+  if(casterEmbedLoaded) return;
+  casterEmbedLoaded = true;
+  var s = document.createElement("script");
+  s.src = "//cdn.cloud.caster.fm//widgets/embed.js";
+  s.async = true;
+  $("liveWidget").appendChild(s);
+}
+function updateLiveBoxVisibility(){
+  var box = $("liveWidget");
+  box.classList.toggle("owner-visible", liveBroadcastOn);
+  if(liveBroadcastOn){ box.removeAttribute("aria-hidden"); loadCasterEmbed(); }
+  else { box.setAttribute("aria-hidden", "true"); casterAssumedPlaying = false; }
+  $("liveOnAirBanner").classList.toggle("show", liveBroadcastOn);
+  syncCasterShield();
+}
+function parseCasterLive(data){
+  var stats = null;
+  if(Array.isArray(data)) stats = data[1] || data[0] || null;
+  else if(data && data.icestats) stats = data.icestats;
+  else stats = data;
+  if(!stats || !stats.source) return false;
+  if(Array.isArray(stats.source)) return stats.source.length > 0;
+  return Object.keys(stats.source).length > 0;
+}
+function setLiveBroadcast(on){
+  if(on){
+    liveOfflineStreak = 0;
+    if(!liveBroadcastOn){ liveBroadcastOn = true; updateLiveBoxVisibility(); }
+  } else {
+    liveOfflineStreak++;
+    if(liveBroadcastOn && liveOfflineStreak >= 2){
+      liveBroadcastOn = false; updateLiveBoxVisibility();
+    }
+  }
+}
+function checkLiveBroadcast(){
+  if(liveCheckInFlight || !window.fetch) return;
+  liveCheckInFlight = true;
+  var controller = window.AbortController ? new AbortController() : null;
+  var timer = controller ? setTimeout(function(){ controller.abort(); }, 7000) : null;
+  fetch(CASTER_STATUS_URL, { cache:"no-store",
+    signal: controller ? controller.signal : undefined
+  }).then(function(res){
+    if(!res.ok) throw new Error("status " + res.status);
+    return res.json();
+  }).then(function(data){ setLiveBroadcast(parseCasterLive(data)); })
+  .catch(function(){ setLiveBroadcast(false); })
+  .then(function(){ liveCheckInFlight = false; if(timer) clearTimeout(timer); });
+}
+updateLiveBoxVisibility();
+setTimeout(checkLiveBroadcast, 600);
+setInterval(checkLiveBroadcast, 20000);
+document.addEventListener("visibilitychange", function(){
+  if(!document.hidden) checkLiveBroadcast();
+});
+window.addEventListener("blur", function(){
+  var ae = document.activeElement;
+  if(ae && ae.tagName === "IFRAME" && $("liveWidget").contains(ae)){
+    var wasPlaying = !!activeAudioSource("caster");
+    casterAssumedPlaying = true;
+    if(wasPlaying){
+      stopAnnounce(); stopPromo(); pauseRadio();
+      setRadioStatus("Canlı yayın kutusuna dokundunuz; çalan bölüm duraklatıldı, iki ses üst üste binmez.");
+    }
+    syncCasterShield();
+  }
+});
+function casterShieldWarn(){
+  var src = activeAudioSource("caster");
+  syncCasterShield();
+  if(src) setRadioStatus(singleAudioWarning(src));
+}
+$("casterShield").addEventListener("click", casterShieldWarn);
+$("casterShield").addEventListener("keydown", function(e){
+  if(e.key === "Enter" || e.key === " "){ e.preventDefault(); casterShieldWarn(); }
+});
+$("casterFallbackLink").addEventListener("click", function(e){
+  var src = activeAudioSource("caster");
+  if(src){ e.preventDefault(); setRadioStatus(singleAudioWarning(src)); syncCasterShield(); return; }
+  casterAssumedPlaying = true; syncCasterShield();
+});
+$("casterReleaseBtn").addEventListener("click", function(){
+  casterAssumedPlaying = false; syncCasterShield();
+});
+setInterval(syncCasterShield, 500);
+
+/* ================= Program akışı ================= */
+var PROGRAMS = [
+  { start:"07.00", host:"Elif", end:"09.00", name:"Güne Başlarken", desc:"Sabah türküleri ve güne neşeli bir başlangıç." },
+  { start:"09.00", host:"Elif", end:"10.00", name:"Hikaye Saati — Sabah", desc:"Günün ilk hikayesi: masallar ve ibretlik hikayeler." },
+  { start:"10.00", host:"Elif", end:"14.00", name:"Arabesk Kuşağı", desc:"Arabesk şarkılar ve gurbet türküleri." },
+  { start:"14.00", host:"Elif", end:"15.00", name:"Hikaye Saati — Öğlen", desc:"Nasreddin Hoca fıkraları ve komik hikayeler." },
+  { start:"15.00", host:"Elif", end:"18.00", name:"İstek Saati", desc:"Dinleyici istekleri ve sevilen şarkılar." },
+  { start:"18.00", host:"Elif, Lale ve Cuma", end:"20.00", name:"Oyun Havaları Saati", desc:"38 taş plak oyun havası: Kolbastı, Harmandalı, halay, karşılama, çiftetelli ve zeybek. Radyo akışında taş plak oyun havaları çalar." },
+  { start:"20.00", host:"Lale", end:"21.00", name:"Gurbet Akşamı", desc:"Memleket türküleri, sohbet ve selamlar." },
+  { start:"21.00", host:"Lale", end:"22.00", name:"Hikaye Saati — Akşam", desc:"Günün son hikayesi: gurbet ve çocuk hikayeleri." },
+  { start:"22.00", host:"Elif, Lale ve Cuma", end:"26.00", name:"DJ Saati", desc:"Telifsiz DJ ve elektronik dans müzikleri; her gece sıra yeniden karışır, herkes aynı parçayı aynı yerinden dinler. Gece haber yoktur (22.00–07.00), DJ kesilmez." },
+  { start:"02.00", host:"Lale", end:"07.00", name:"Gece Sakinliği", desc:"Sakin müzik ve gece hikayeleriyle kapanış." }
+];
+function progMinutes(t){ var p = t.split("."); return parseInt(p[0],10) * 60 + parseInt(p[1],10); }
+function currentProgramIdx(now){
+  var ap = amsterdamParts(Date.now() / 1000); var m = ap.h * 60 + ap.mi; /* program Amsterdam saatiyle */
+  for(var i=0;i<PROGRAMS.length;i++){
+    var s = progMinutes(PROGRAMS[i].start), e = progMinutes(PROGRAMS[i].end);
+    var mm = (e > 1440 && m < e - 1440) ? m + 1440 : m;
+    if(mm >= s && mm < e) return i;
+  }
+  return -1;
+}
+function progEndLabel(t){
+  var m = progMinutes(t);
+  if(m <= 1440) return t;
+  m -= 1440;
+  return ("0" + Math.floor(m / 60)).slice(-2) + "." + ("0" + (m % 60)).slice(-2);
+}
+function renderSchedule(){
+  $("progList").innerHTML = PROGRAMS.map(function(p, i){
+    return '<div class="prog" data-prog="' + i + '">' +
+      '<div class="prog-time">' + p.start + '<small>' + progEndLabel(p.end) + '\'e kadar</small></div>' +
+      '<div class="prog-body"><div class="prog-name">' + esc(p.name) + '</div>' +
+      '<div class="prog-host">Spiker: ' + esc(p.host) + '</div>' +
+      '<div class="prog-desc">' + esc(p.desc) + '</div></div>' +
+      '<span class="prog-badge">Şimdi</span></div>';
+  }).join("");
+  lastProgIdx = -2;
+  updateScheduleActive();
+}
+var lastProgIdx = -2;
+function updateScheduleActive(){
+  var now = new Date();
+  var idx = currentProgramIdx(now);
+  if(idx === lastProgIdx) return;
+  lastProgIdx = idx;
+  Array.prototype.forEach.call($("progList").children, function(row, i){
+    row.classList.toggle("active", i === idx);
+  });
+  if(idx >= 0){
+    $("liveNow").innerHTML = "Şu an programda: <b>" + esc(PROGRAMS[idx].name) +
+      "</b> · Spiker: <b>" + esc(PROGRAMS[idx].host) + "</b>";
+  } else {
+    var ap = amsterdamParts(Date.now() / 1000); var m = ap.h * 60 + ap.mi; /* program Amsterdam saatiyle */
+    var next = null;
+    for(var i=0;i<PROGRAMS.length;i++){ if(progMinutes(PROGRAMS[i].start) > m){ next = PROGRAMS[i]; break; } }
+    if(!next) next = PROGRAMS[0];
+    $("liveNow").innerHTML = "Sıradaki program: <b>" + next.start + " " + esc(next.name) + "</b>";
+  }
+}
+
+/* ================= Spikerlerimiz ================= */
+/* Elif gündüz (07.00–18.00), Lale akşam/gece kuşağında yayında. */
+function currentHostId(now){
+  var h = amsterdamParts(Date.now() / 1000).h;
+  return (h >= 7 && h < 18) ? "elif" : "lale";
+}
+function updateCurrentHost(){
+  var id = currentHostId(new Date());
+  $("host-elif").classList.toggle("active", id === "elif");
+  $("host-lale").classList.toggle("active", id === "lale");
+  /* Cuma saate bağlı değildir; Radyoyu Aç anonslarında
+     Elif ve Lale ile sırayla konuşur. */
+  $("host-cuma").classList.remove("active");
+}
+/* Elif, Lale ve Cuma'nın sesleri sabit kayıtlardır ve hiç değişmez:
+   anonslar her zaman aşağıdaki aynı kayıtlardan çalınır.
+   Hikaye okuma sesi ayarları (kadın/erkek, ses seçimi) spiker
+   anonslarına uygulanmaz; kayıt çalınamazsa başka sesle
+   okunmaz, sadece hata bildirilir. */
+var HOST_NAMES = { elif: "Elif", lale: "Lale", cuma: "Cuma" };
+var ANNOUNCE_FILES = {
+  elif: {
+    karsilama: "assets/elif-karsilama.mp3",
+    hikaye:    "assets/elif-hikaye-anons.mp3",
+    fikra:     "assets/elif-fikra-anons.mp3"
+  },
+  lale: {
+    karsilama: "assets/lale-karsilama.mp3",
+    aksam:     "assets/lale-aksam-anons.mp3",
+    kapanis:   "assets/lale-kapanis-anons.mp3"
+  },
+  cuma: {
+    karsilama: "assets/cuma-karsilama.mp3"
+  }
+};
+var ANNOUNCE_LABELS = {
+  elif: { karsilama: "Karşılama", hikaye: "Hikaye Saati girişi", fikra: "Fıkra girişi" },
+  lale: { karsilama: "Karşılama", aksam: "Akşam programı girişi", kapanis: "Kapanış" },
+  cuma: { karsilama: "Karşılama" }
+};
+var announceAudio = new Audio();
+announceAudio.preload = "none";
+
+var announcePlayingKey = null;
+function syncAnnounceButtons(){
+  Array.prototype.forEach.call(document.querySelectorAll("[data-host][data-kind]"), function(btn){
+    var key = btn.getAttribute("data-host") + ":" + btn.getAttribute("data-kind");
+    var on = key === announcePlayingKey;
+    btn.classList.toggle("playing", on);
+    btn.setAttribute("aria-pressed", on ? "true" : "false");
+  });
+}
+function stopAnnounceAudio(){
+  try{ announceAudio.pause(); announceAudio.removeAttribute("src"); announceAudio.load(); }catch(e){}
+}
+function clearAnnounceStatus(hostId){
+  var status = $("announceStatus-" + hostId);
+  if(status) status.textContent = "";
+}
+function stopAnnounce(){
+  if(!announcePlayingKey) return;
+  clearAnnounceStatus(announcePlayingKey.split(":")[0]);
+  announcePlayingKey = null;
+  stopAnnounceAudio();
+  syncAnnounceButtons();
+}
+function announce(hostId, kind){
+  var key = hostId + ":" + kind;
+  if(announcePlayingKey === key){ stopAnnounce(); return; }
+  if(blockIfOtherAudio("announce", function(m){
+    $("announceStatus-" + hostId).textContent = m;
+  })) return;
+  stopAnnounce();
+  announcePlayingKey = key;
+  $("announceStatus-" + hostId).textContent =
+    HOST_NAMES[hostId] + " — " + ANNOUNCE_LABELS[hostId][kind] +
+    " çalınıyor… Durdurmak için düğmeye tekrar basın.";
+  syncAnnounceButtons();
+  announceAudio.volume = radioVolumeValue();
+  announceAudio.src = ANNOUNCE_FILES[hostId][kind];
+  var p = announceAudio.play();
+  if(p && p.catch) p.catch(function(){
+    if(announcePlayingKey !== key) return;
+    announcePlayingKey = null;
+    syncAnnounceButtons();
+    $("announceStatus-" + hostId).textContent = "Anons çalınamadı. Tekrar deneyin.";
+  });
+}
+announceAudio.addEventListener("ended", stopAnnounce);
+announceAudio.addEventListener("error", function(){
+  if(!announcePlayingKey) return;
+  var hostId = announcePlayingKey.split(":")[0];
+  announcePlayingKey = null;
+  syncAnnounceButtons();
+  $("announceStatus-" + hostId).textContent = "Anons çalınamadı. Tekrar deneyin.";
+});
+Array.prototype.forEach.call(document.querySelectorAll("[data-host][data-kind]"), function(btn){
+  btn.addEventListener("click", function(){
+    announce(btn.getAttribute("data-host"), btn.getAttribute("data-kind"));
+  });
+});
+/* İstasyon tanıtımı: kayıtlı ana tanıtım anonsu (Elif) */
+var promoAudio = new Audio();
+promoAudio.preload = "none";
+function stopPromo(){
+  if(!promoPlaying) return;
+  promoPlaying = false;
+  try{ promoAudio.pause(); promoAudio.removeAttribute("src"); promoAudio.load(); }catch(e){}
+  $("promoPlay").setAttribute("aria-pressed", "false");
+  $("promoStatus").textContent = "";
+}
+$("promoPlay").addEventListener("click", function(){
+  if(promoPlaying){ stopPromo(); return; }
+  if(blockIfOtherAudio("promo", function(m){ $("promoStatus").textContent = m; })) return;
+  promoPlaying = true;
+  $("promoPlay").setAttribute("aria-pressed", "true");
+  $("promoStatus").textContent = "Tanıtım çalınıyor… Durdurmak için düğmeye tekrar basın.";
+  promoAudio.volume = radioVolumeValue();
+  promoAudio.src = "assets/tanitim-elif-04.mp3";
+  var p = promoAudio.play();
+  if(p && p.catch) p.catch(function(){
+    promoPlaying = false;
+    $("promoPlay").setAttribute("aria-pressed", "false");
+    $("promoStatus").textContent = "Tanıtım çalınamadı. Tekrar deneyin.";
+  });
+});
+promoAudio.addEventListener("ended", stopPromo);
+promoAudio.addEventListener("error", function(){
+  if(promoPlaying){ stopPromo(); $("promoStatus").textContent = "Tanıtım çalınamadı. Tekrar deneyin."; }
+});
+
+var TRACKS = [
+  { name:"Doğu Esintisi",       orig:"Desert City",             cat:"Türkü/oryantal tarzı", dur:"1:29", file:"assets/muzik-01-dogu-esintisi.mp3" },
+  { name:"Tunus'un Doğusu",     orig:"East of Tunesia",         cat:"Türkü/oryantal tarzı", dur:"1:42", file:"assets/muzik-02-tunusun-dogusu.mp3" },
+  { name:"İbnü'n-Nur",          orig:"Ibn Al-Noor",             cat:"Türkü/oryantal tarzı", dur:"3:38", file:"assets/muzik-03-ibnun-nur.mp3" },
+  { name:"Çöl Yolculuğu",       orig:"Tabuk",                   cat:"Türkü/oryantal tarzı", dur:"2:39", file:"assets/muzik-04-col-yolculugu.mp3" },
+  { name:"Eski Yol",            orig:"Old Road",                cat:"Türkü/oryantal tarzı", dur:"1:54", file:"assets/muzik-05-eski-yol.mp3" },
+  { name:"Sakin Piyano",        orig:"Meditation Impromptu 01", cat:"Sakin fon",            dur:"3:33", file:"assets/muzik-06-sakin-piyano.mp3" },
+  { name:"Neşeli Gün",          orig:"Carefree",                cat:"Neşeli/hareketli",     dur:"3:25", file:"assets/muzik-07-neseli-gun.mp3" },
+  { name:"Hareketli Ezgi",      orig:"Wallpaper",               cat:"Neşeli/hareketli",     dur:"3:40", file:"assets/muzik-08-hareketli-ezgi.mp3" },
+  { name:"Halk Oyunu Havası",   orig:"Lachaim",                 cat:"Türkü/halk oyunu tarzı", dur:"3:31", file:"assets/muzik-09-halk-oyunu-havasi.mp3" },
+  { name:"Türkü Havası",        orig:"Folk Round",              cat:"Türkü/halk tarzı",     dur:"3:04", file:"assets/muzik-10-turku-havasi.mp3" }
+];
+var TAS_TRACKS = [
+  { name:"Giresun Karşılaması (Altını Bozdurayım)", who:"Piçoğlu Osman (Osman Gökçe), kemençe", year:"", dur:"3:03", file:"assets/tasplak-01-giresun-karsilamasi-picoglu-osman.mp3" },
+  { name:"Bağlamamın Düğümü", who:"Necmiye Ararat ve Muzaffer, bağlama", year:"", dur:"3:00", file:"assets/tasplak-02-baglamamin-dugumu-necmiye-ararat.mp3" },
+  { name:"Üzerinde Cennet Gibi (Avanos Şarkısı)", who:"Avanoslu Selahattin Ercan, bağlama", year:"", dur:"2:59", file:"assets/tasplak-03-avanos-sarkisi-selahattin-ercan.mp3" },
+  { name:"Sabahi Taksim", who:"Nishan Sedefjian, solo keman", year:"≈1946", dur:"3:18", file:"assets/tasplak-04-sabahi-taksim-nishan-sedefjian-1946.mp3" },
+  { name:"Kolbastı Oyun Havası", who:"Osman Gökçe (Piçoğlu Osman)", year:"1943", dur:"2:20", file:"assets/tasplak-05-kolbasti-oyun-havasi-osman-gokce-1943.mp3" },
+  { name:"Nazmiye (Bir Türkü Diyeceğim)", who:"Rizeli Sadık, kemençe", year:"", dur:"3:00", file:"assets/tasplak-06-nazmiye-rizeli-sadik.mp3" },
+  { name:"Bozlak ve Halay (Hasta Düştüm / Turnam Nerden Geldin)", who:"Yozgatlı Hafız Süleyman Bey", year:"", dur:"4:08", file:"assets/tasplak-07-bozlak-halay-yozgatli-hafiz-suleyman.mp3" },
+  { name:"Turnalar Turnalar", who:"Darülelhan Heyeti (solist: Denizkızı Eftalya)", year:"", dur:"2:44", file:"assets/tasplak-08-turnalar-darulelhan-heyeti.mp3" },
+  { name:"Harmandalı", who:"İzmirli Recep Efendi (santur) ve Küçük Cemal Efendi (keman)", year:"", dur:"2:59", file:"assets/tasplak-09-harmandali-recep-cemal-efendi.mp3" },
+  { name:"Kadifeden Kesesi", who:"Hafız Burhan (Burhan Sesyılmaz)", year:"", dur:"2:57", file:"assets/tasplak-10-kadifeden-kesesi-hafiz-burhan.mp3" },
+  { name:"Katibim (Üsküdar'a Gider İken)", who:"Safiye Ayla", year:"", dur:"3:22", file:"assets/tasplak-11-katibim-safiye-ayla.mp3" },
+  { name:"İstanbul'dan Ayva Gelir Nar Gelir", who:"Azize Tözem ve Sarı Recep, bağlama", year:"", dur:"2:52", file:"assets/tasplak-12-istanbuldan-ayva-gelir-azize-tozem.mp3" },
+  { name:"Eğil Dağlar Üstünden Aşam", who:"Viktoriya Hanım", year:"", dur:"3:09", file:"assets/tasplak-13-egil-daglar-viktoriya-hanim.mp3" },
+  { name:"Sarı Zeybek", who:"Hanende İbrahim Efendi", year:"", dur:"2:53", file:"assets/tasplak-14-sari-zeybek-hanende-ibrahim.mp3" },
+  { name:"Halay Havası (Ağrı Dağından Uçtum)", who:"Zurnacı Halil, zurna-davul", year:"", dur:"3:19", file:"assets/tasplak-15-halay-havasi-zurnaci-halil.mp3" },
+  { name:"Ben Yemenimi Al İsterim", who:"Hafız Burhan", year:"", dur:"3:21", file:"assets/tasplak-16-ben-yemenimi-al-isterim-hafiz-burhan.mp3" },
+  { name:"Erkek Kadın Oyun Havası", who:"Rizeli Sadık, kemençe", year:"", dur:"3:00", file:"assets/tasplak-17-erkek-kadin-oyun-havasi-rizeli-sadik.mp3" },
+  { name:"Çiftetelli", who:"Nishan Sedefjian (keman) ve Marko Melkon (ud)", year:"≈1946", dur:"3:00", file:"assets/tasplak-18-ciftetelli-sedefjian-melkon-1946.mp3" },
+  { name:"Olmaz İlaç", who:"Marko Melkon (ud) ve Nick Doneff (keman)", year:"≈1946", dur:"3:09", file:"assets/tasplak-19-olmaz-ilac-melkon-doneff-1946.mp3" },
+  { name:"Kasap Misak", who:"Th. Demirtzoglou", year:"≈1936", dur:"3:26", file:"assets/tasplak-20-kasap-misak-demirtzoglou-1936.mp3" },
+  { name:"Eğin Havası", who:"Kemany Minas", year:"≈1925", dur:"3:27", file:"assets/tasplak-21-egin-havasi-kemany-minas-1925.mp3" },
+  { name:"Kürdilihicazkâr Taksim (Ud ile)", who:"Udi Hrant", year:"1937", dur:"3:16", file:"assets/tasplak-22-kurdilihicazkar-taksim-udi-hrant-1937.mp3" },
+  { name:"Karşılama", who:"Klarinet Şükrü", year:"1937", dur:"3:06", file:"assets/tasplak-23-karsilama-klarinet-sukru-1937.mp3" },
+  { name:"Çiftetelli Gazel", who:"Kemany Minas", year:"1916", dur:"3:09", file:"assets/tasplak-24-ciftetelli-gazel-kemany-minas-1916.mp3" },
+  { name:"Rast Gazel", who:"Cemal Bey (ud)", year:"1919", dur:"3:02", file:"assets/tasplak-25-rast-gazel-cemal-bey-1919.mp3" },
+  { name:"Türk Ezgileri Potporisi", who:"Max Yussim ve Joseph Moskowitz", year:"1916", dur:"2:58", file:"assets/tasplak-26-turk-ezgileri-potpori-1916.mp3" }
+];
+function tasSub(t){ return t.who + (t.year ? " · " + t.year : ""); }
+/* ================= Radyoyu Aç (senkron akış) ================= */
+/* Gerçek radyo gibi: PLAY'e basınca herkes aynı parçayı aynı
+   yerinden dinler. 26 taş plak + 10 telifsiz müzik + 52
+   türkü/CC müzik + 6 Azeri + 8 Türk Dünyası (toplam 103
+   parça) ortak zaman çizelgesinde
+   döner; her parçadan önce spiker anonsu, yaklaşık her 6
+   parçada bir hikaye/fıkra bölümü ve arada istasyon
+   tanıtımları çalar. Döngü bitince sıra herkes için aynı
+   şekilde yeniden karışır, müzik durmadan sürer.
+   Anonslar sabit kayıtlardır (assets/anons-tasplak-01..26,
+   anons-muzik-01..10, anons-cc-01..52, anons-azeri-01..06,
+   anons-turkdunyasi-02..09); her parçanın spikeri
+   aşağıdaki listelerde kayıt etiketleriyle birebir aynıdır:
+   Elif 34, Lale 34, Cuma 34 parça sunar. Listeden parça
+   seçmek, Sonraki ve ilerleme çubuğu kişisel dinlemedir;
+   ortak akışa Durdur + Radyoyu Aç ile dönülür. Canlı yayın
+   (Caster) bu akıştan bağımsızdır. */
+function pad2(n){ return (n < 10 ? "0" : "") + n; }
+/* Kayıt etiketleri (scripts.txt ile birebir): */
+var TAS_PRESENTERS = [
+  "Elif", "Lale", "Cuma", "Lale", "Elif", "Cuma", "Elif", "Lale", "Cuma",
+  "Lale", "Elif", "Cuma", "Elif", "Lale", "Cuma", "Lale", "Elif", "Cuma",
+  "Elif", "Lale", "Cuma", "Lale", "Elif", "Cuma", "Elif", "Lale"
+];
+var MUSIC_PRESENTERS = [
+  "Cuma", "Elif", "Lale", "Cuma", "Lale",
+  "Elif", "Cuma", "Elif", "Lale", "Cuma"
+];
+var CC_TRACKS = [
+  { name:"Sadece Bir Merhaba", artist:"Elijah K", license:"CC BY 4.0", nc:false, dur:"1:16", file:"assets/cc-01-sadece-bir-merhaba.mp3", presenter:"Elif" },
+  { name:"Coffee & Hookah", artist:"Dilating Times", license:"CC BY 4.0", nc:false, dur:"4:38", file:"assets/cc-02-coffee-hookah.mp3", presenter:"Lale" },
+  { name:"Bozkır", artist:"Dilating Times", license:"CC BY 4.0", nc:false, dur:"5:30", file:"assets/cc-03-bozkr.mp3", presenter:"Cuma" },
+  { name:"Across The Bosphorus", artist:"Eric van der Westen", license:"CC BY-NC 4.0", nc:true, dur:"6:56", file:"assets/cc-04-across-the-bosphorus.mp3", presenter:"Elif" },
+  { name:"Hüzzam Kanun Taksim", artist:"Ehl-i Keyif", license:"CC BY-NC-SA 4.0", nc:true, dur:"2:41", file:"assets/cc-05-huzzam-kanun-taksim.mp3", presenter:"Lale" },
+  { name:"Hüzzam Sazsemai ’Nargile’", artist:"Ehl-i Keyif", license:"CC BY-NC-SA 4.0", nc:true, dur:"6:52", file:"assets/cc-06-huzzam-sazsemai-nargile.mp3", presenter:"Cuma" },
+  { name:"Rast Zeybek", artist:"Ehl-i Keyif", license:"CC BY-NC-SA 4.0", nc:true, dur:"5:13", file:"assets/cc-07-rast-zeybek.mp3", presenter:"Elif" },
+  { name:"Nihavent Longa", artist:"Ehl-i Keyif", license:"CC BY-NC-SA 4.0", nc:true, dur:"5:00", file:"assets/cc-08-nihavent-longa.mp3", presenter:"Lale" },
+  { name:"Hicazkar ’Yağcılar’ Zeybek", artist:"Ehl-i Keyif", license:"CC BY-NC-SA 4.0", nc:true, dur:"8:15", file:"assets/cc-09-hicazkar-yagclar-zeybek.mp3", presenter:"Cuma" },
+  { name:"Yegah Sirto", artist:"Ehl-i Keyif", license:"CC BY-NC-SA 4.0", nc:true, dur:"5:43", file:"assets/cc-10-yegah-sirto.mp3", presenter:"Elif" },
+  { name:"Kerimoğlu Zeybek", artist:"Ehl-i Keyif", license:"CC BY-NC-SA 4.0", nc:true, dur:"8:14", file:"assets/cc-11-kerimoglu-zeybek.mp3", presenter:"Lale" },
+  { name:"Kadifeden Kesesi", artist:"Ehl-i Keyif", license:"CC BY-NC-SA 4.0", nc:true, dur:"6:14", file:"assets/cc-12-kadifeden-kesesi.mp3", presenter:"Cuma" },
+  { name:"Nihavent Oyun Havası", artist:"Ehl-i Keyif", license:"CC BY-NC-SA 4.0", nc:true, dur:"5:33", file:"assets/cc-13-nihavent-oyun-havas.mp3", presenter:"Elif" },
+  { name:"Karcığar Peşrev", artist:"Ehl-i Keyif", license:"CC BY-NC-SA 4.0", nc:true, dur:"5:47", file:"assets/cc-14-karcgar-pesrev.mp3", presenter:"Lale" },
+  { name:"Karcığar Ud taksim", artist:"Ehl-i Keyif", license:"CC BY-NC-SA 4.0", nc:true, dur:"2:29", file:"assets/cc-15-karcgar-ud-taksim.mp3", presenter:"Cuma" },
+  { name:"Penceresi Yola Karsi", artist:"Turku, Nomads of the Silk Road", license:"CC BY-NC-SA 3.0", nc:true, dur:"4:40", file:"assets/cc-16-penceresi-yola-karsi.mp3", presenter:"Elif" },
+  { name:"Eski Zebegi", artist:"Turku, Nomads of the Silk Road", license:"CC BY-NC-SA 3.0", nc:true, dur:"3:37", file:"assets/cc-17-eski-zebegi.mp3", presenter:"Lale" },
+  { name:"Majnun Nabudom", artist:"Turku, Nomads of the Silk Road", license:"CC BY-NC-SA 3.0", nc:true, dur:"3:35", file:"assets/cc-18-majnun-nabudom.mp3", presenter:"Cuma" },
+  { name:"Drum Solo", artist:"Turku, Nomads of the Silk Road", license:"CC BY-NC-SA 3.0", nc:true, dur:"3:07", file:"assets/cc-19-drum-solo.mp3", presenter:"Elif" },
+  { name:"Havada Bulut Yok", artist:"Turku, Nomads of the Silk Road", license:"CC BY-NC-SA 3.0", nc:true, dur:"5:25", file:"assets/cc-20-havada-bulut-yok.mp3", presenter:"Lale" },
+  { name:"Cokertme", artist:"Turku, Nomads of the Silk Road", license:"CC BY-NC-SA 3.0", nc:true, dur:"5:36", file:"assets/cc-21-cokertme.mp3", presenter:"Cuma" },
+  { name:"Kaytagi", artist:"Turku, Nomads of the Silk Road", license:"CC BY-NC-SA 3.0", nc:true, dur:"3:42", file:"assets/cc-22-kaytagi.mp3", presenter:"Elif" },
+  { name:"Al Fadimem", artist:"Turku, Nomads of the Silk Road", license:"CC BY-NC-SA 3.0", nc:true, dur:"5:39", file:"assets/cc-23-al-fadimem.mp3", presenter:"Lale" },
+  { name:"Lesgi", artist:"Turku, Nomads of the Silk Road", license:"CC BY-NC-SA 3.0", nc:true, dur:"4:56", file:"assets/cc-24-lesgi.mp3", presenter:"Cuma" },
+  { name:"Antalyanin Mor Uzumu", artist:"Turku, Nomads of the Silk Road", license:"CC BY-NC-SA 3.0", nc:true, dur:"4:12", file:"assets/cc-25-antalyanin-mor-uzumu.mp3", presenter:"Elif" },
+  { name:"Rumelaj", artist:"Turku, Nomads of the Silk Road", license:"CC BY-NC-SA 3.0", nc:true, dur:"2:39", file:"assets/cc-26-rumelaj.mp3", presenter:"Lale" },
+  { name:"Olem Ben, Olem Ben", artist:"Turku, Nomads of the Silk Road", license:"CC BY-NC-SA 3.0", nc:true, dur:"4:31", file:"assets/cc-27-olem-ben-olem-ben.mp3", presenter:"Cuma" },
+  { name:"Shupe'", artist:"Turku, Nomads of the Silk Road", license:"CC BY-NC-SA 3.0", nc:true, dur:"3:05", file:"assets/cc-28-shupe.mp3", presenter:"Elif" },
+  { name:"Kamar Barik", artist:"Turku, Nomads of the Silk Road", license:"CC BY-NC-SA 3.0", nc:true, dur:"4:26", file:"assets/cc-29-kamar-barik.mp3", presenter:"Lale" },
+  { name:"Aksaray'in Taslari", artist:"Turku, Nomads of the Silk Road", license:"CC BY-NC-SA 3.0", nc:true, dur:"9:24", file:"assets/cc-30-aksaray-in-taslari.mp3", presenter:"Cuma" },
+  { name:"Ozlem", artist:"Turku, Nomads of the Silk Road", license:"CC BY-NC-SA 3.0", nc:true, dur:"7:03", file:"assets/cc-31-ozlem.mp3", presenter:"Elif" },
+  { name:"Hicaz Dolap", artist:"Turku, Nomads of the Silk Road", license:"CC BY-NC-SA 3.0", nc:true, dur:"6:18", file:"assets/cc-32-hicaz-dolap.mp3", presenter:"Lale" },
+  { name:"Gushe Cheman", artist:"Turku, Nomads of the Silk Road", license:"CC BY-NC-SA 3.0", nc:true, dur:"5:17", file:"assets/cc-33-gushe-cheman.mp3", presenter:"Cuma" },
+  { name:"Macka Yollari", artist:"Turku, Nomads of the Silk Road", license:"CC BY 4.0", nc:false, dur:"3:25", file:"assets/cc-34-macka-yollari.mp3", presenter:"Elif" },
+  { name:"Bir Demet Yasemen", artist:"Turku, Nomads of the Silk Road", license:"CC BY 4.0", nc:false, dur:"8:11", file:"assets/cc-35-bir-demet-yasemen.mp3", presenter:"Lale" },
+  { name:"Aman Avci Vurma Mani", artist:"Turku, Nomads of the Silk Road", license:"CC BY 4.0", nc:false, dur:"2:35", file:"assets/cc-36-aman-avci-vurma-mani.mp3", presenter:"Cuma" },
+  { name:"Harman Dali", artist:"Turku, Nomads of the Silk Road", license:"CC BY 4.0", nc:false, dur:"1:57", file:"assets/cc-37-harman-dali.mp3", presenter:"Elif" },
+  { name:"Ah, Bir Atas Ver", artist:"Turku, Nomads of the Silk Road", license:"CC BY 4.0", nc:false, dur:"2:48", file:"assets/cc-38-ah-bir-atas-ver.mp3", presenter:"Lale" },
+  { name:"Muhabet", artist:"Turku, Nomads of the Silk Road", license:"CC BY 4.0", nc:false, dur:"3:53", file:"assets/cc-39-muhabet.mp3", presenter:"Cuma" },
+  { name:"Yesilim", artist:"Turku, Nomads of the Silk Road", license:"CC BY 4.0", nc:false, dur:"1:32", file:"assets/cc-40-yesilim.mp3", presenter:"Elif" },
+  { name:"Saza Niye Glemedin", artist:"Turku, Nomads of the Silk Road", license:"CC BY 4.0", nc:false, dur:"3:04", file:"assets/cc-41-saza-niye-glemedin.mp3", presenter:"Lale" },
+  { name:"Misket", artist:"Turku, Nomads of the Silk Road", license:"CC BY 4.0", nc:false, dur:"3:45", file:"assets/cc-42-misket.mp3", presenter:"Cuma" },
+  { name:"Rampi Rampi", artist:"Turku, Nomads of the Silk Road", license:"CC BY 4.0", nc:false, dur:"3:55", file:"assets/cc-43-rampi-rampi.mp3", presenter:"Elif" },
+  { name:"Anadolu Kavagi", artist:"Turku, Nomads of the Silk Road", license:"CC BY 4.0", nc:false, dur:"4:58", file:"assets/cc-44-anadolu-kavagi.mp3", presenter:"Lale" },
+  { name:"Mastoom Mastoom Asmar Asmar", artist:"Turku, Nomads of the Silk Road", license:"CC BY 4.0", nc:false, dur:"4:02", file:"assets/cc-45-mastoom-mastoom-asmar-asmar.mp3", presenter:"Cuma" },
+  { name:"Agri Dagindan Uctum", artist:"Turku, Nomads of the Silk Road", license:"CC BY 4.0", nc:false, dur:"4:06", file:"assets/cc-46-agri-dagindan-uctum.mp3", presenter:"Elif" },
+  { name:"Uskudara Gideriken", artist:"Turku, Nomads of the Silk Road", license:"CC BY 4.0", nc:false, dur:"3:12", file:"assets/cc-47-uskudara-gideriken.mp3", presenter:"Lale" },
+  { name:"Sut Ictim Dilim Yandi", artist:"Turku, Nomads of the Silk Road", license:"CC BY 4.0", nc:false, dur:"2:20", file:"assets/cc-48-sut-ictim-dilim-yandi.mp3", presenter:"Cuma" },
+  { name:"Shab Ayum", artist:"Turku, Nomads of the Silk Road", license:"CC BY 4.0", nc:false, dur:"7:03", file:"assets/cc-49-shab-ayum.mp3", presenter:"Elif" },
+  { name:"Variations On A Kurdish Theme", artist:"Turku, Nomads of the Silk Road", license:"CC BY 4.0", nc:false, dur:"12:57", file:"assets/cc-50-variations-on-a-kurdish-theme.mp3", presenter:"Lale" },
+  { name:"Fidayda", artist:"Turku, Nomads of the Silk Road", license:"CC BY 4.0", nc:false, dur:"4:46", file:"assets/cc-51-fidayda.mp3", presenter:"Cuma" },
+  { name:"Sheydaii", artist:"Turku, Nomads of the Silk Road", license:"CC BY 4.0", nc:false, dur:"3:19", file:"assets/cc-52-sheydaii.mp3", presenter:"Elif" }
+];
+var CC_OFFSET = TAS_TRACKS.length + TRACKS.length;
+function ccSub(t){ return t.artist + " · " + t.license + (t.nc ? " · NC (ticari olmayan)" : ""); }
+var DUNYA_TRACKS = [
+  { name:"Arazbari", sub:"Cabbar Qaryağdı · Azeri muğamı · kamu malı (Wikimedia Commons)", dur:"3:04", file:"assets/azeri-01-arazbari-jabbar-karyagdi.mp3", presenter:"Elif", anons:"assets/anons-azeri-01.mp3" },
+  { name:"Heyrati Muğamı", sub:"Xan Şuşinski · Azeri taş plak · kamu malı (Wikimedia Commons)", dur:"6:13", file:"assets/azeri-02-heyrati-khan-shushinsky.mp3", presenter:"Lale", anons:"assets/anons-azeri-02.mp3" },
+  { name:"Karabağ Şikestesi", sub:"Xan Şuşinski · Azeri taş plak · kamu malı (Wikimedia Commons)", dur:"2:46", file:"assets/azeri-03-karabakh-shikestesi-khan-shushinsky.mp3", presenter:"Cuma", anons:"assets/anons-azeri-03.mp3" },
+  { name:"Şuşanın Dağları", sub:"Xan Şuşinski · Azeri türküsü · kamu malı (Wikimedia Commons)", dur:"3:20", file:"assets/azeri-04-shushanin-daglari-khan-shushinsky.mp3", presenter:"Elif", anons:"assets/anons-azeri-04.mp3" },
+  { name:"Xaric Segah (tar)", sub:"Bala Melikyan · Azeri taş plak · kamu malı (Wikimedia Commons)", dur:"2:37", file:"assets/azeri-05-xaric-segah-bala-melikyan.mp3", presenter:"Lale", anons:"assets/anons-azeri-05.mp3" },
+  { name:"Kahtahr - Tehsneef", sub:"Sadıkov, tar: Gurban Pirimov · Azeri taş plak (Internet Archive 78rpm)", dur:"2:56", file:"assets/azeri-06-kahtahr-tehsneef-sadikhov-pirimov.mp3", presenter:"Cuma", anons:"assets/anons-azeri-06.mp3" },
+  { name:"O'tgan Kunlarim", sub:"Bahriev Shahruz · Özbekistan · CC0 (Wikimedia Commons)", dur:"2:10", file:"assets/turkdunyasi-02-ozbek-otgan-kunlarim-bahriev-shahruz.mp3", presenter:"Lale", anons:"assets/anons-turkdunyasi-02.mp3" },
+  { name:"Geleneksel Özbek Müziği", sub:"Özbekistan · CC BY-SA 3.0, yükleyen: Teddyboum123 (Wikimedia Commons)", dur:"6:23", file:"assets/turkdunyasi-03-ozbek-geleneksel-uzbek-music.mp3", presenter:"Cuma", anons:"assets/anons-turkdunyasi-03.mp3" },
+  { name:"Aul Kyie / Enise", sub:"M. Rakhmankulova · Tatar halk şarkısı, taş plak (Internet Archive 78rpm)", dur:"3:03", file:"assets/turkdunyasi-04-tatar-aul-kyie-enise-rakhmankulova.mp3", presenter:"Elif", anons:"assets/anons-turkdunyasi-04.mp3" },
+  { name:"Shugur", sub:"M. Rakhmankulova · Tatar halk şarkısı, taş plak (Internet Archive 78rpm)", dur:"3:00", file:"assets/turkdunyasi-05-tatar-shugur-rakhmankulova.mp3", presenter:"Lale", anons:"assets/anons-turkdunyasi-05.mp3" },
+  { name:"Zolkhizya (1. bölüm)", sub:"D. Nurmukhametova · Başkurt halk şarkısı, taş plak (Internet Archive 78rpm)", dur:"2:36", file:"assets/turkdunyasi-06-bashkir-zolkhizya-1-nurmukhametova.mp3", presenter:"Cuma", anons:"assets/anons-turkdunyasi-06.mp3" },
+  { name:"Zolkhizya (2. bölüm)", sub:"D. Nurmukhametova · Başkurt halk şarkısı, taş plak (Internet Archive 78rpm)", dur:"2:42", file:"assets/turkdunyasi-07-bashkir-zolkhizya-2-nurmukhametova.mp3", presenter:"Elif", anons:"assets/anons-turkdunyasi-07.mp3" },
+  { name:"Ufa", sub:"Magafur Khismatullin · Başkurtça, 1957 · kamu malı (Wikimedia Commons)", dur:"2:33", file:"assets/turkdunyasi-08-bashkir-ufa-khismatullin.mp3", presenter:"Lale", anons:"assets/anons-turkdunyasi-08.mp3" },
+  { name:"Chirayliq", sub:"Kaxgar Kizi · Uygur müziği · CC BY-SA (Wikimedia Commons)", dur:"5:32", file:"assets/turkdunyasi-09-uygur-chirayliq-kaxgar-kizi.mp3", presenter:"Cuma", anons:"assets/anons-turkdunyasi-09.mp3" }
+];
+var DUNYA_OFFSET = TAS_TRACKS.length + TRACKS.length + CC_TRACKS.length;
+var DJ_TRACKS = [
+  { name:"EDM Detection Mode", sub:"Kevin MacLeod · Electronic/DJ · CC BY 4.0", dur:"6:05", file:"assets/dj-01-edm-detection-mode.mp3", presenter:"Elif", anons:"assets/anons-dj-01.mp3" },
+  { name:"Dance Monster", sub:"Kevin MacLeod · Electronic/DJ · CC BY 4.0", dur:"3:20", file:"assets/dj-02-dance-monster.mp3", presenter:"Lale", anons:"assets/anons-dj-02.mp3" },
+  { name:"Ethernight Club", sub:"Kevin MacLeod · Electronic/DJ · CC BY 4.0", dur:"5:05", file:"assets/dj-03-ethernight-club.mp3", presenter:"Cuma", anons:"assets/anons-dj-03.mp3" },
+  { name:"Raving Energy", sub:"Kevin MacLeod · Electronic/DJ · CC BY 4.0", dur:"4:27", file:"assets/dj-04-raving-energy.mp3", presenter:"Elif", anons:"assets/anons-dj-04.mp3" },
+  { name:"Club Diver", sub:"Kevin MacLeod · Electronic/DJ · CC BY 4.0", dur:"2:25", file:"assets/dj-05-club-diver.mp3", presenter:"Lale", anons:"assets/anons-dj-05.mp3" },
+  { name:"Disco con Tutti", sub:"Kevin MacLeod · Electronic/DJ · CC BY 4.0", dur:"3:56", file:"assets/dj-06-disco-con-tutti.mp3", presenter:"Cuma", anons:"assets/anons-dj-06.mp3" },
+  { name:"Neon Laser Horizon", sub:"Kevin MacLeod · Electronic/DJ · CC BY 4.0", dur:"2:58", file:"assets/dj-07-neon-laser-horizon.mp3", presenter:"Elif", anons:"assets/anons-dj-07.mp3" },
+  { name:"Delightful D", sub:"Kevin MacLeod · Electronic/DJ · CC BY 4.0", dur:"3:04", file:"assets/dj-08-delightful-d.mp3", presenter:"Lale", anons:"assets/anons-dj-08.mp3" },
+  { name:"Blippy Trance", sub:"Kevin MacLeod · Electronic/DJ · CC BY 4.0", dur:"2:00", file:"assets/dj-09-blippy-trance.mp3", presenter:"Cuma", anons:"assets/anons-dj-09.mp3" },
+  { name:"Hyperfun", sub:"Kevin MacLeod · Electronic/DJ · CC BY 4.0", dur:"3:53", file:"assets/dj-10-hyperfun.mp3", presenter:"Elif", anons:"assets/anons-dj-10.mp3" },
+  { name:"Voltaic", sub:"Kevin MacLeod · Electronic/DJ · CC BY 4.0", dur:"3:16", file:"assets/dj-11-voltaic.mp3", presenter:"Lale", anons:"assets/anons-dj-11.mp3" },
+  { name:"Cascada", sub:"1000 Handz · House · CC BY 4.0", dur:"2:41", file:"assets/dj-12-cascada.mp3", presenter:"Cuma", anons:"assets/anons-dj-12.mp3" },
+  { name:"House U", sub:"1000 Handz · House · CC BY 4.0", dur:"3:45", file:"assets/dj-13-house-u.mp3", presenter:"Elif", anons:"assets/anons-dj-13.mp3" },
+  { name:"Dance Dance", sub:"1000 Handz · Dance · CC BY 4.0", dur:"1:58", file:"assets/dj-14-dance-dance.mp3", presenter:"Lale", anons:"assets/anons-dj-14.mp3" },
+  { name:"Take You Higher", sub:"1000 Handz · House · CC BY 4.0", dur:"3:02", file:"assets/dj-15-take-you-higher.mp3", presenter:"Cuma", anons:"assets/anons-dj-15.mp3" },
+  { name:"Let's Bounce", sub:"1000 Handz · House · CC BY 4.0", dur:"2:37", file:"assets/dj-16-let-s-bounce.mp3", presenter:"Elif", anons:"assets/anons-dj-16.mp3" },
+  { name:"Decades", sub:"1000 Handz · Dance · CC BY 4.0", dur:"2:14", file:"assets/dj-17-decades.mp3", presenter:"Lale", anons:"assets/anons-dj-17.mp3" },
+  { name:"Horizon", sub:"1000 Handz · House · CC BY 4.0", dur:"2:52", file:"assets/dj-18-horizon.mp3", presenter:"Cuma", anons:"assets/anons-dj-18.mp3" },
+  { name:"Fresh Flowers", sub:"1000 Handz · House · CC BY 4.0", dur:"2:16", file:"assets/dj-19-fresh-flowers.mp3", presenter:"Elif", anons:"assets/anons-dj-19.mp3" },
+  { name:"Summertime Forever", sub:"TOMMASO CROCE · House · CC BY 4.0", dur:"9:44", file:"assets/dj-20-summertime-forever.mp3", presenter:"Lale", anons:"assets/anons-dj-20.mp3" },
+  { name:"Ragazzetta Beach", sub:"TOMMASO CROCE · House · CC BY 4.0", dur:"9:18", file:"assets/dj-21-ragazzetta-beach.mp3", presenter:"Cuma", anons:"assets/anons-dj-21.mp3" },
+  { name:"Acid Test", sub:"TOMMASO CROCE · Techno · CC BY 4.0", dur:"7:09", file:"assets/dj-22-acid-test.mp3", presenter:"Elif", anons:"assets/anons-dj-22.mp3" },
+  { name:"Upbeat", sub:"Partee Citee · Dance · CC BY 4.0", dur:"1:32", file:"assets/dj-23-upbeat.mp3", presenter:"Lale", anons:"assets/anons-dj-23.mp3" },
+  { name:"Heavy Magenta 1", sub:"Magenta Six · Dance · CC BY 4.0", dur:"3:01", file:"assets/dj-24-heavy-magenta-1.mp3", presenter:"Cuma", anons:"assets/anons-dj-24.mp3" },
+  { name:"Klatch", sub:"CXR ATK · Techno · CC0", dur:"2:57", file:"assets/dj-25-klatch.mp3", presenter:"Elif", anons:"assets/anons-dj-25.mp3" },
+  { name:"Comms", sub:"CXR ATK · Techno · CC0", dur:"3:09", file:"assets/dj-26-comms.mp3", presenter:"Lale", anons:"assets/anons-dj-26.mp3" },
+  { name:"Move to the groove", sub:"TheFrenZ · House · CC BY-NC 4.0 · NC", dur:"3:32", file:"assets/dj-27-move-to-the-groove.mp3", presenter:"Cuma", anons:"assets/anons-dj-27.mp3" },
+  { name:"Never Letting Go (feat. ILLER)", sub:"ONO x ILLER · House · CC BY-NC 4.0 · NC", dur:"4:16", file:"assets/dj-28-never-letting-go-feat-iller.mp3", presenter:"Elif", anons:"assets/anons-dj-28.mp3" },
+  { name:"Who Likes to Party", sub:"Kevin MacLeod · Dance · CC BY 4.0", dur:"4:17", file:"assets/dj-29-who-likes-to-party.mp3", presenter:"Elif", anons:"assets/anons-dj-29.mp3" },
+  { name:"Town", sub:"KV · Electro House · CC BY 4.0", dur:"2:12", file:"assets/dj-30-town.mp3", presenter:"Lale", anons:"assets/anons-dj-30.mp3" },
+  { name:"Electrodoodle", sub:"Kevin MacLeod · Electronic/DJ · CC BY 4.0", dur:"2:46", file:"assets/dj-31-electrodoodle.mp3", presenter:"Cuma", anons:"assets/anons-dj-31.mp3" },
+  { name:"Sunny Holidays", sub:"Surf House Productions · Tropical House · CC BY 4.0", dur:"4:05", file:"assets/dj-32-sunny-holidays.mp3", presenter:"Elif", anons:"assets/anons-dj-32.mp3" },
+  { name:"Cut and Run", sub:"Kevin MacLeod · Electronic/Club · CC BY 4.0", dur:"3:35", file:"assets/dj-33-cut-and-run.mp3", presenter:"Lale", anons:"assets/anons-dj-33.mp3" },
+  { name:"Funky Love Disco Pump", sub:"TeknoAXE · Electro/Disco · CC BY 4.0", dur:"4:31", file:"assets/dj-34-funky-love-disco-pump.mp3", presenter:"Cuma", anons:"assets/anons-dj-34.mp3" },
+  { name:"Enter the Party", sub:"Kevin MacLeod · Dance · CC BY 4.0", dur:"3:08", file:"assets/dj-35-enter-the-party.mp3", presenter:"Elif", anons:"assets/anons-dj-35.mp3" },
+  { name:"Synapse", sub:"KV · Deep House · CC BY 4.0", dur:"2:05", file:"assets/dj-36-synapse.mp3", presenter:"Lale", anons:"assets/anons-dj-36.mp3" },
+  { name:"Stringed Disco", sub:"Kevin MacLeod · Disco · CC BY 4.0", dur:"2:55", file:"assets/dj-37-stringed-disco.mp3", presenter:"Cuma", anons:"assets/anons-dj-37.mp3" },
+  { name:"Werq", sub:"Kevin MacLeod · Dance/Electronic · CC BY 4.0", dur:"2:42", file:"assets/dj-38-werq.mp3", presenter:"Elif", anons:"assets/anons-dj-38.mp3" },
+  { name:"Electro Cabello", sub:"Kevin MacLeod · Electronic/DJ · CC BY 4.0", dur:"3:11", file:"assets/dj-39-electro-cabello.mp3", presenter:"Lale", anons:"assets/anons-dj-39.mp3" },
+  { name:"Breath", sub:"KV · French House · CC BY 4.0", dur:"2:04", file:"assets/dj-40-breath.mp3", presenter:"Cuma", anons:"assets/anons-dj-40.mp3" },
+  { name:"Sunflower Dance Party", sub:"Kevin MacLeod · Dance · CC BY 4.0", dur:"5:44", file:"assets/dj-41-sunflower-dance-party.mp3", presenter:"Elif", anons:"assets/anons-dj-41.mp3" },
+  { name:"Epic Pop Dance", sub:"TeknoAXE · EDM/Dance · CC BY 4.0", dur:"3:51", file:"assets/dj-42-epic-pop-dance.mp3", presenter:"Lale", anons:"assets/anons-dj-42.mp3" },
+  { name:"Groove Grove", sub:"Kevin MacLeod · Funk/Dance · CC BY 4.0", dur:"3:26", file:"assets/dj-43-groove-grove.mp3", presenter:"Cuma", anons:"assets/anons-dj-43.mp3" },
+  { name:"Arena", sub:"KV · French House · CC BY 4.0", dur:"1:49", file:"assets/dj-44-arena.mp3", presenter:"Elif", anons:"assets/anons-dj-44.mp3" },
+  { name:"Funkorama", sub:"Kevin MacLeod · Funk/Dance · CC BY 4.0", dur:"3:21", file:"assets/dj-45-funkorama.mp3", presenter:"Lale", anons:"assets/anons-dj-45.mp3" },
+  { name:"Show Your Moves", sub:"Kevin MacLeod · Electronic/Dance · CC BY 4.0", dur:"3:35", file:"assets/dj-46-show-your-moves.mp3", presenter:"Cuma", anons:"assets/anons-dj-46.mp3" },
+  { name:"Stepping Along The Sky", sub:"TeknoAXE · Drum & Bass · CC BY 4.0", dur:"4:28", file:"assets/dj-47-stepping-along-the-sky.mp3", presenter:"Elif", anons:"assets/anons-dj-47.mp3" },
+  { name:"Pixelland", sub:"Kevin MacLeod · Chiptune/Electronic · CC BY 4.0", dur:"3:54", file:"assets/dj-48-pixelland.mp3", presenter:"Lale", anons:"assets/anons-dj-48.mp3" },
+  { name:"Voxel Revolution", sub:"Kevin MacLeod · Chiptune/Electronic · CC BY 4.0", dur:"2:10", file:"assets/dj-49-voxel-revolution.mp3", presenter:"Cuma", anons:"assets/anons-dj-49.mp3" },
+  { name:"Eighties Action", sub:"Kevin MacLeod · Electronic · CC BY 4.0", dur:"2:51", file:"assets/dj-50-eighties-action.mp3", presenter:"Elif", anons:"assets/anons-dj-50.mp3" },
+  { name:"Hackbeat", sub:"Kevin MacLeod · Electronic · CC BY 4.0", dur:"4:02", file:"assets/dj-51-hackbeat.mp3", presenter:"Lale", anons:"assets/anons-dj-51.mp3" },
+  { name:"Digital Lemonade", sub:"Kevin MacLeod · Electronic · CC BY 4.0", dur:"3:00", file:"assets/dj-52-digital-lemonade.mp3", presenter:"Cuma", anons:"assets/anons-dj-52.mp3" },
+  { name:"Dub Feral", sub:"Kevin MacLeod · Dub/Electronic · CC BY 4.0", dur:"3:53", file:"assets/dj-53-dub-feral.mp3", presenter:"Elif", anons:"assets/anons-dj-53.mp3" }
+];
+var DJ_OFFSET = TAS_TRACKS.length + TRACKS.length + CC_TRACKS.length + DUNYA_TRACKS.length;
+var RADIO_TRACKS = TAS_TRACKS.map(function(t, i){
+  return { name:t.name, sub:tasSub(t) + " · Taş Plak", dur:t.dur, file:t.file,
+    presenter:TAS_PRESENTERS[i],
+    anons:"assets/anons-tasplak-" + pad2(i + 1) + ".mp3" };
+}).concat(TRACKS.map(function(t, i){
+  return { name:t.name, sub:t.cat + " · Telifsiz Müzikler", dur:t.dur, file:t.file,
+    presenter:MUSIC_PRESENTERS[i],
+    anons:"assets/anons-muzik-" + pad2(i + 1) + ".mp3" };
+})).concat(CC_TRACKS.map(function(t, i){
+  return { name:t.name, sub:ccSub(t) + " · Türküler ve CC Müzik", dur:t.dur, file:t.file,
+    presenter:t.presenter,
+    anons:"assets/anons-cc-" + pad2(i + 1) + ".mp3" };
+})).concat(DUNYA_TRACKS.map(function(t){
+  return { name:t.name, sub:t.sub + " · Azeri ve Türk Dünyası", dur:t.dur, file:t.file,
+    presenter:t.presenter, anons:t.anons };
+})).concat(DJ_TRACKS.map(function(t){
+  return { name:t.name, sub:t.sub + " · DJ Saati", dur:t.dur, file:t.file,
+    presenter:t.presenter, anons:t.anons, dj:true };
+}));
+
+/* ================= Senkron radyo akışı =================
+   Radyoyu Aç gerçek radyo gibidir: herkes aynı anda aynı
+   parçayı aynı yerinden dinler. Akış, saatten hesaplanan
+   ortak bir zaman çizelgesidir; kimseye özel rastgele sıra
+   yoktur.
+
+   Bir döngü (cycle) 102 parçanın tamamıdır: her parçadan önce
+   kendi spiker anonsu (Elif/Lale/Cuma sırayla), yaklaşık her
+   6 parçada bir Elif'in anonsuyla bir fıkra/hikaye bölümü
+   (20 kayıt sırayla döner) ve arada istasyon tanıtımları
+   (karşılama anonsları) çalar. Döngü bitince sıra, döngü
+   numarasından türetilen tohumla yeniden karışır; herkes
+   için aynı yeni sıra geçerlidir, müzik durmadan sürer.
+
+   Parça, anons, hikaye ve tanıtım süreleri dosyalarından
+   ölçülüp aşağıya yazılmıştır (saniye). Hikaye süreleri
+   döngüden döngüye değiştiği için döngü uzunluğu da hafifçe
+   değişir; 15 hikaye bölümü 20 kayıt arasında döndüğünden
+   desen 4 döngüde bir tekrarlanır. Zaman çizelgesi bu
+   4 döngülük üst dönemin toplamından hesaplanır, böylece
+   hangi saniyede hangi bölümün çaldığı herkes için birebir
+   aynıdır.
+
+   Haber bölümü zaman çizelgesinin içine gömülmez: saat başı
+   taze bülten (aşağıdaki haber kesintisi) akışı kesip çalar,
+   bitince akış o anki bölümünden sürer. Böylece çizelgenin
+   süre hesabı hiç değişmez, herkes yine aynı yerdedir. */
+var RADIO_TRACK_DURATIONS = [
+  182.67, 179.83, 178.60, 198.40, 140.30, 180.06, 248.27, 163.58,
+  179.30, 176.98, 201.53, 172.49, 188.71, 173.32, 199.08, 200.91,
+  180.11, 180.09, 189.05, 206.00, 206.61, 196.22, 186.30, 188.86,
+  182.26, 178.28, 89.36, 102.35, 218.23, 158.56, 113.95, 212.79,
+  205.14, 220.06, 210.89, 183.75, 76.00, 278.66, 330.68, 416.05,
+  161.00, 412.99, 313.00, 300.00, 495.51, 343.00, 494.51, 374.00,
+  333.51, 347.00, 149.00, 280.74, 217.42, 215.04, 187.77, 325.15,
+  336.30, 222.51, 339.91, 296.25, 252.71, 159.58, 271.65, 185.31,
+  266.16, 564.14, 423.89, 378.85, 317.94, 205.09, 491.21, 155.98,
+  117.71, 168.59, 233.04, 92.71, 184.84, 225.02, 235.81, 298.45,
+  242.42, 246.75, 192.73, 140.93, 423.05, 777.61, 286.04, 199.39,
+  184.30, 372.63, 166.49, 200.04, 157.28, 176.22, 129.98,
+  383.01, 182.54, 179.59, 156.28, 161.82, 153.29, 331.78,
+  /* DJ_DUR_RADIO_TRACK_DURATIONS */ 365.62, 200.07, 305.64, 267.54, 145.62, 236.29, 178.50, 184.00, 120.01, 233.26, 196.00, 161.23, 225.46, 118.20, 182.86, 157.13, 134.27, 172.51, 136.15, 584.47, 558.19, 429.65, 92.00, 181.22, 177.76, 189.75, 212.31, 256.88, 257.44, 131.50, 166.00, 245.13, 214.77, 271.15, 188.00, 124.87, 174.97, 162.24, 190.77, 123.87, 344.44, 230.79, 205.71, 108.83, 201.39, 215.29, 268.04, 233.74, 129.84, 170.91, 242.23, 180.00, 233.14
+];
+var RADIO_ANONS_DURATIONS = [
+  14.72, 13.52, 10.52, 14.36, 10.48, 12.04, 11.56, 12.20,
+  11.00, 13.36, 11.24, 10.52, 10.84, 12.32, 11.00, 11.92,
+  10.84, 11.80, 11.32, 11.80, 13.04, 14.72, 10.72, 11.28,
+  11.84, 12.56, 12.48, 8.52, 9.88, 9.08, 9.80, 7.32,
+  8.36, 8.32, 8.56, 10.68, 9.54, 9.34, 8.42, 8.82,
+  7.86, 9.26, 7.18, 8.26, 7.78, 7.34, 8.26, 7.18,
+  7.54, 8.66, 7.30, 7.98, 7.94, 8.06, 7.90, 8.46,
+  7.26, 7.06, 7.62, 7.14, 7.06, 9.50, 7.50, 6.74,
+  9.18, 7.34, 7.70, 7.22, 7.14, 7.82, 9.46, 7.78,
+  7.42, 7.50, 7.14, 6.26, 8.14, 6.70, 7.42, 8.18,
+  8.06, 7.10, 8.54, 8.06, 8.14, 9.86, 6.86, 6.70,
+  7.06, 8.18, 5.38, 5.50, 5.62, 6.02, 7.98, 5.58, 5.74, 4.02, 4.30, 4.34, 4.94, 4.54,
+  /* DJ_DUR_RADIO_ANONS_DURATIONS */ 7.44, 7.52, 7.08, 7.00, 7.52, 7.28, 7.36, 8.64, 7.12, 6.76, 7.40, 6.92, 6.64, 7.44, 7.00, 6.76, 7.48, 6.28, 6.64, 8.08, 7.28, 6.92, 7.40, 7.28, 6.92, 8.12, 6.56, 8.32, 7.00, 7.00, 7.12, 7.12, 8.08, 7.52, 6.92, 6.96, 7.32, 6.28, 8.32, 5.76, 7.28, 8.28, 6.76, 5.96, 7.44, 6.88, 7.24, 7.60, 7.32, 7.16, 7.44, 7.04, 6.84
+];
+var RADIO_STORY_DURATIONS = [
+  62.68, 54.16, 60.60, 59.00, 53.76, 68.12, 62.84, 66.88,
+  61.36, 60.36, 64.24, 57.96, 51.52, 67.12, 57.92, 61.16,
+  52.00, 53.40, 51.68, 54.80
+];
+var RADIO_STORY_INTRO = {
+  fikra: { file:"assets/elif-fikra-anons.mp3", dur:4.64 },
+  hikaye: { file:"assets/elif-hikaye-anons.mp3", dur:6.60 }
+};
+/* Ciddi istasyon tanıtımları (9 spot, Elif/Lale/Cuma sabit sesleri):
+   seçilen ana tanıtım "Vrijdag FM - Cuma FM. Türküler, taş plaklar,
+   oyun havaları ve DJ Saati. Hepsi tek radyoda." üç spikerden de
+   döner; aralarda program, müzik, haber ve hikaye tanıtımları çalar.
+   Akışta yaklaşık her 12 parçada bir (RADIO_IDENT_AFTER), DJ
+   Saati'nde her 8 parçada bir girer. */
+var RADIO_IDENTS = [
+  { presenter:"Elif", file:"assets/tanitim-elif-04.mp3", dur:8.18 },
+  { presenter:"Lale", file:"assets/tanitim-lale-01.mp3", dur:23.82 },
+  { presenter:"Cuma", file:"assets/tanitim-cuma-02.mp3", dur:19.38 },
+  { presenter:"Lale", file:"assets/tanitim-lale-04.mp3", dur:8.66 },
+  { presenter:"Cuma", file:"assets/tanitim-cuma-01.mp3", dur:21.98 },
+  { presenter:"Elif", file:"assets/tanitim-elif-02.mp3", dur:19.78 },
+  { presenter:"Cuma", file:"assets/tanitim-cuma-04.mp3", dur:8.22 },
+  { presenter:"Elif", file:"assets/tanitim-elif-03.mp3", dur:19.14 },
+  { presenter:"Lale", file:"assets/tanitim-lale-03.mp3", dur:21.38 }
+];
+/* Hikaye bölümleri: bu kadar parça çalındıktan sonra bir bölüm.
+   102 parçada 15 bölüm, yaklaşık her 7 parçada bir (15 bölüm
+   20 kayıt arasında döndüğünden desen 4 döngüde tekrarlanır). */
+var RADIO_STORY_AFTER = [7, 14, 21, 27, 34, 41, 48, 55, 61, 68, 75, 82, 89, 96, 102];
+/* İstasyon tanıtımları: bu kadar parça çalındıktan sonra. */
+var RADIO_IDENT_AFTER = [3, 15, 27, 39, 51, 63, 75, 87, 99];
+var RADIO_SUPER_CYCLES = 4; /* hikaye deseni 4 döngüde tekrarlanır */
+var RADIO_NEWS_SLOT = {
+  enabled:true,
+  jsonUrl:"https://vrijdagfm.github.io/vrijdag-fm-haber/haber.json",
+  mp3Url:"https://vrijdagfm.github.io/vrijdag-fm-haber/haber.mp3"
+};
+function insertRadioNewsSlots(segments, cycle){
+  /* Haber, çizelgeye bölüm olarak eklenmez; saat başında
+     kesinti olarak girer (bkz. haber kesintisi bölümü). */
+  return segments;
+}
+var RADIO_PRESENTER_ORDER = ["Elif", "Lale", "Cuma"];
+function radioSeededRandom(seed){
+  var a = seed >>> 0;
+  return function(){
+    a |= 0; a = a + 0x6D2B79F5 | 0;
+    var t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+function buildRadioOrder(cycle){
+  /* Döngü numarası tohumdur: aynı döngüde herkes aynı sırayı
+     duyar, sonraki döngüde sıra yeniden karışır. Spikerler
+     Elif → Lale → Cuma sırayla konuşur; her döngü Elif ile
+     başlar ve Cuma ile biter, böylece döngü sınırında da
+     aynı spiker üst üste gelmez. */
+  var rand = radioSeededRandom((cycle ^ 0x9e3779b9) >>> 0);
+  var pools = { Elif: [], Lale: [], Cuma: [] };
+  RADIO_TRACKS.forEach(function(t, i){ if(!t.dj) pools[t.presenter].push(i); });
+  RADIO_PRESENTER_ORDER.forEach(function(name){
+    var a = pools[name];
+    for(var i = a.length - 1; i > 0; i--){
+      var j = Math.floor(rand() * (i + 1));
+      var tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+    }
+  });
+  var firstIdx = 0; /* her döngü Elif ile başlar */
+  var q = [];
+  var rounds = Math.max(pools.Elif.length, pools.Lale.length, pools.Cuma.length);
+  for(var k = 0; k < rounds; k++){
+    for(var s = 0; s < RADIO_PRESENTER_ORDER.length; s++){
+      var name = RADIO_PRESENTER_ORDER[(firstIdx + s) % RADIO_PRESENTER_ORDER.length];
+      if(k < pools[name].length) q.push(pools[name][k]);
+    }
+  }
+  /* Elif bir parça fazla sunduğu için sonda aynı spiker üst
+     üste gelebilir; son parçayı Lale → Cuma arasına taşı. */
+  if(q.length > 1){
+    var lastPresenter = RADIO_TRACKS[q[q.length - 1]].presenter;
+    if(lastPresenter === RADIO_TRACKS[q[q.length - 2]].presenter ||
+       lastPresenter === RADIO_TRACKS[q[0]].presenter){
+      var moved = q.pop();
+      var inserted = false;
+      for(var i = 1; i < q.length; i++){
+        if(RADIO_TRACKS[q[i - 1]].presenter === "Lale" &&
+           RADIO_TRACKS[q[i]].presenter === "Cuma"){
+          q.splice(i, 0, moved);
+          inserted = true;
+          break;
+        }
+      }
+      if(!inserted) q.push(moved);
+    }
+  }
+  return q;
+}
+var radioSegmentCache = { cycle:null, segments:null, total:0, order:null };
+function buildRadioSegments(cycle){
+  if(radioSegmentCache.cycle === cycle && radioSegmentCache.segments){
+    return radioSegmentCache.segments;
+  }
+  var order = buildRadioOrder(cycle);
+  var segments = [];
+  var storyOrdinal = 0;
+  var identOrdinal = 0;
+  order.forEach(function(idx, pos){
+    var t = RADIO_TRACKS[idx];
+    segments.push({ kind:"anons", idx:idx, pos:pos, storyIdx:-1,
+      presenter:t.presenter, title:t.name, sub:t.sub,
+      file:t.anons, dur:RADIO_ANONS_DURATIONS[idx] });
+    segments.push({ kind:"track", idx:idx, pos:pos, storyIdx:-1,
+      presenter:t.presenter, title:t.name, sub:t.sub,
+      file:t.file, dur:RADIO_TRACK_DURATIONS[idx] });
+    var count = pos + 1;
+    if(RADIO_IDENT_AFTER.indexOf(count) >= 0){
+      var ident = RADIO_IDENTS[identOrdinal % RADIO_IDENTS.length];
+      identOrdinal++;
+      segments.push({ kind:"ident", idx:-1, pos:pos, storyIdx:-1,
+        presenter:ident.presenter, title:"İstasyon tanıtımı",
+        sub:"Vrijdag FM - Cuma FM · müzik birazdan devam edecek",
+        file:ident.file, dur:ident.dur });
+    }
+    if(RADIO_STORY_AFTER.indexOf(count) >= 0){
+      var storyIdx = ((cycle * RADIO_STORY_AFTER.length + storyOrdinal) %
+        STORIES.length + STORIES.length) % STORIES.length;
+      storyOrdinal++;
+      var story = STORIES[storyIdx];
+      var intro = story.cat === "Fıkralar"
+        ? RADIO_STORY_INTRO.fikra : RADIO_STORY_INTRO.hikaye;
+      segments.push({ kind:"storyIntro", idx:-1, pos:pos, storyIdx:storyIdx,
+        presenter:"Elif", title:story.title,
+        sub:story.cat + " · Hikaye Saati",
+        file:intro.file, dur:intro.dur });
+      segments.push({ kind:"story", idx:-1, pos:pos, storyIdx:storyIdx,
+        presenter:"Elif", title:story.title,
+        sub:story.cat + " · anlatan Elif",
+        file:storyFile(story.id), dur:RADIO_STORY_DURATIONS[storyIdx] });
+    }
+  });
+  segments = insertRadioNewsSlots(segments, cycle);
+  var total = 0;
+  segments.forEach(function(seg){ total += seg.dur; });
+  radioSegmentCache = { cycle:cycle, segments:segments, total:total, order:order };
+  return segments;
+}
+function radioCycleDuration(cycle){
+  buildRadioSegments(cycle);
+  return radioSegmentCache.total;
+}
+var radioSuperDurationCache = 0;
+function radioSuperDuration(){
+  if(!radioSuperDurationCache){
+    var total = 0;
+    for(var i = 0; i < RADIO_SUPER_CYCLES; i++) total += radioCycleDuration(i);
+    radioSuperDurationCache = total;
+  }
+  return radioSuperDurationCache;
+}
+function radioTimelineAt(epochSec){
+  /* Ortak akışta bu saniye hangi bölüme denk geliyor?
+     Dönen offset, bölümün içindeki saniyedir. */
+  var superDur = radioSuperDuration();
+  var superIdx = Math.floor(epochSec / superDur);
+  var rem = epochSec - superIdx * superDur;
+  var cycle = superIdx * RADIO_SUPER_CYCLES;
+  while(true){
+    var cycleDur = radioCycleDuration(cycle);
+    if(rem < cycleDur) break;
+    rem -= cycleDur;
+    cycle++;
+  }
+  var segments = buildRadioSegments(cycle);
+  for(var i = 0; i < segments.length; i++){
+    var seg = segments[i];
+    if(rem < seg.dur){
+      return { cycle:cycle, segPos:i, segment:seg, offset:rem,
+        remaining:seg.dur - rem, segStartEpoch:epochSec - rem };
+    }
+    rem -= seg.dur;
+  }
+  var last = segments[segments.length - 1];
+  return { cycle:cycle, segPos:segments.length - 1, segment:last,
+    offset:last.dur, remaining:0, segStartEpoch:epochSec - last.dur };
+}
+
+
+/* ================= DJ Saati penceresi =================
+   Her gece 22.00-02.00 Europe/Amsterdam: DJ havuzu, gecenin
+   tarihinden türetilen tohumla karışır; herkes aynı sırayı
+   aynı saniyeden duyar. Gece 22.00-07.00 haber yoktur, DJ kesilmez;
+   DJ saati duvar saatine bağlıdır, haber bitince DJ o anki
+   yerinden sürer. Pencere bitince normal akışa dönülür. */
+var DJ_WINDOW_SEC = 4 * 3600;
+function amsterdamParts(epochSec){
+  var fmt = new Intl.DateTimeFormat("en-GB", { timeZone:"Europe/Amsterdam",
+    year:"numeric", month:"2-digit", day:"2-digit",
+    hour:"2-digit", minute:"2-digit", second:"2-digit", hour12:false });
+  var p = {};
+  fmt.formatToParts(new Date(epochSec * 1000)).forEach(function(x){ p[x.type] = x.value; });
+  return { y:+p.year, mo:+p.month, d:+p.day, h:(+p.hour) % 24, mi:+p.minute, s:+p.second };
+}
+function djNightInfo(epochSec){
+  var p = amsterdamParts(epochSec);
+  var secOfDay = p.h * 3600 + p.mi * 60 + p.s;
+  var y = p.y, mo = p.mo, d = p.d, elapsed;
+  if(p.h >= 22){ elapsed = secOfDay - 22 * 3600; }
+  else if(p.h < 2){
+    elapsed = 2 * 3600 + secOfDay;
+    var prev = new Date(Date.UTC(y, mo - 1, d) - 86400000);
+    y = prev.getUTCFullYear(); mo = prev.getUTCMonth() + 1; d = prev.getUTCDate();
+  } else return null;
+  if(elapsed >= DJ_WINDOW_SEC) return null;
+  return { seed:(y * 10000 + mo * 100 + d) >>> 0, elapsed:elapsed,
+    nightKey:y + "-" + mo + "-" + d };
+}
+function buildDjSegments(seed){
+  var rand = radioSeededRandom((seed ^ 0x51ab3f9d) >>> 0);
+  var order = DJ_TRACKS.map(function(t, i){ return DJ_OFFSET + i; });
+  for(var i = order.length - 1; i > 0; i--){
+    var j = Math.floor(rand() * (i + 1));
+    var tmp = order[i]; order[i] = order[j]; order[j] = tmp;
+  }
+  var segments = [];
+  var identOrdinal = 0;
+  order.forEach(function(idx, pos){
+    var t = RADIO_TRACKS[idx];
+    segments.push({ kind:"anons", idx:idx, pos:pos, storyIdx:-1, dj:true,
+      presenter:t.presenter, title:t.name, sub:t.sub,
+      file:t.anons, dur:RADIO_ANONS_DURATIONS[idx] });
+    segments.push({ kind:"track", idx:idx, pos:pos, storyIdx:-1, dj:true,
+      presenter:t.presenter, title:t.name, sub:t.sub,
+      file:t.file, dur:RADIO_TRACK_DURATIONS[idx] });
+    if((pos + 1) % 8 === 0){
+      var ident = RADIO_IDENTS[identOrdinal % RADIO_IDENTS.length];
+      identOrdinal++;
+      segments.push({ kind:"ident", idx:-1, pos:pos, storyIdx:-1, dj:true,
+        presenter:ident.presenter, title:"İstasyon tanıtımı",
+        sub:"Vrijdag FM - Cuma FM · müzik birazdan devam edecek",
+        file:ident.file, dur:ident.dur });
+    }
+  });
+  return segments;
+}
+function djWindowAt(epochSec){
+  var info = djNightInfo(epochSec);
+  if(!info) return null;
+  var segments = buildDjSegments(info.seed);
+  var rem = info.elapsed;
+  for(var i = 0; i < segments.length; i++){
+    var seg = segments[i];
+    if(rem < seg.dur){
+      return { nightKey:info.nightKey, seed:info.seed, segments:segments,
+        segPos:i, segment:seg, offset:rem, remaining:seg.dur - rem,
+        segStartEpoch:epochSec - rem };
+    }
+    rem -= seg.dur;
+  }
+  return null; /* havuz pencereden önce bitti: normal akış sürer */
+}
+var djActive = false;
+var djNightKey = null;
+function startDjSegment(dw){
+  newsActive = false;
+  newsHourStart = null;
+  djActive = true;
+  djNightKey = dw.nightKey;
+  loadSegmentList(dw.segments, dw.segPos, dw.offset, dw.segStartEpoch, -2);
+}
+function endDjSegment(){
+  djActive = false;
+  djNightKey = null;
+  joinSyncedRadio();
+}
+
+var radioAudio = new Audio();
+radioAudio.preload = "none";
+var radioSegments = [];      /* çalan döngünün bölümleri */
+var radioOrder = [];         /* çalan döngünün parça sırası */
+var radioCycle = 0;
+var radioSegPos = -1;        /* bölüm konumu */
+var radioSegment = null;     /* çalan / duraklatılan bölüm */
+var radioSegStartEpoch = null; /* senkron bölümün akıştaki başlangıcı */
+var radioPos = -1;           /* parça konumu (anons/parçada) */
+var radioIdx = -1;           /* parça indeksi, hikaye/tanıtımda -1 */
+var radioPhase = null;       /* bölüm türü: anons|track|storyIntro|story|ident */
+var radioLoadedKey = null;
+var radioPendingSeek = null;
+var radioGen = 0;
+var radioPlaying = false;
+var radioStarted = false;
+var radioAutoplayPending = false; /* ?autoplay=1 ile açıldı, ses henüz başlamadı */
+var radioAutoplayBlocked = false; /* tarayıcı otomatik sesi engelledi, tekrar denenecek */
+var radioSynced = true;      /* ortak akışta mı, kişisel dinleme mi */
+var radioErrors = 0;
+var radioWatchdog = null;
+var radioSyncTimer = null;
+/* Saat başı haber kesintisi durumu (aşağıda) */
+var newsInfo = null;        /* {presenter, generatedMs, validHourSec, duration} */
+var newsActive = false;     /* şu an haber bülteni mi çalıyor/duraklatıldı */
+var newsHourStart = null;   /* çalan bültenin saat başı (epoch saniye) */
+var newsDoneHour = null;    /* bu saatin bülteni bitti/başarısız, tekrar girme */
+var newsFetchInFlight = false;
+var newsLastFetchMs = 0;
+var newsDisplayKey = "";
+
+function setRadioStatus(text){ $("radioStatus").textContent = text || ""; }
+function radioCurrentKey(){
+  if(!(radioStarted && radioSegment)) return null;
+  if(radioSegment.kind === "news") return "news:" + newsHourStart;
+  if(djActive) return "dj:" + djNightKey + ":" + radioSegPos + ":" + radioSegment.kind + ":" + radioSegment.idx;
+  return radioCycle + ":" + radioSegPos + ":" + radioSegment.kind + ":" +
+    radioSegment.idx + ":" + radioSegment.storyIdx;
+}
+function clearRadioWatchdog(){
+  if(radioWatchdog){ clearTimeout(radioWatchdog); radioWatchdog = null; }
+}
+function clearRadioSyncTimer(){
+  if(radioSyncTimer){ clearInterval(radioSyncTimer); radioSyncTimer = null; }
+}
+function armRadioWatchdog(){
+  /* Anons/tanıtım kaydı takılırsa akış beklemede kalmaz. */
+  clearRadioWatchdog();
+  if(!radioPlaying || !radioSegment) return;
+  if(radioSegment.kind === "track" || radioSegment.kind === "story" ||
+     radioSegment.kind === "news") return;
+  var gen = radioGen;
+  var remain = 30000;
+  if(isFinite(radioAudio.duration) && radioAudio.duration > 0){
+    remain = Math.max(5000, (radioAudio.duration - radioAudio.currentTime) * 1000 + 10000);
+  }
+  radioWatchdog = setTimeout(function(){
+    if(gen !== radioGen || !radioStarted || !radioPlaying) return;
+    if(radioSynced) syncRadioToTimeline(true);
+    else advanceRadioSegment();
+  }, remain);
+}
+function startRadioSyncTimer(){
+  clearRadioSyncTimer();
+  if(!radioSynced) return;
+  radioSyncTimer = setInterval(function(){
+    if(radioStarted && radioPlaying && radioSynced) syncRadioToTimeline(false);
+  }, 8000);
+}
+function radioSegmentLabel(seg, playing){
+  if(!playing && radioStarted) return "Duraklatıldı";
+  if(seg.kind === "anons") return seg.presenter + " sunuyor · sıradaki parça";
+  if(seg.kind === "storyIntro") return seg.presenter + " sunuyor · Hikaye Saati";
+  if(seg.kind === "story") return "Şu an yayında · " +
+    (STORIES[seg.storyIdx].cat === "Fıkralar" ? "Fıkra Saati" : "Hikaye Saati");
+  if(seg.kind === "ident") return seg.presenter + " ile Vrijdag FM - Cuma FM";
+  if(seg.kind === "news") return "Şu an yayında · Saat başı haberler";
+  if(seg.dj) return seg.kind === "anons" ? seg.presenter + " sunuyor · DJ Saati" : "Şu an yayında · DJ Saati";
+  return "Şu an çalıyor";
+}
+function updateRadioProgress(){
+  var elapsed, duration, seekable = false;
+  if(radioStarted && radioSegment){
+    var loaded = radioLoadedKey != null && radioLoadedKey === radioCurrentKey();
+    duration = loaded && isFinite(radioAudio.duration) && radioAudio.duration > 0
+      ? radioAudio.duration : radioSegment.dur;
+    elapsed = loaded ? radioAudio.currentTime : 0;
+    seekable = false; /* senkron akışta ilerleme çubuğu sadece gösterir */
+  } else {
+    var nw = newsWindowAt(Date.now() / 1000);
+    var dw = nw ? null : djWindowAt(Date.now() / 1000);
+    if(nw){
+      elapsed = nw.offset;
+      duration = nw.duration;
+    } else if(dw){
+      elapsed = dw.offset;
+      duration = dw.segment.dur;
+    } else {
+      var tl = radioTimelineAt(Date.now() / 1000);
+      elapsed = tl.offset;
+      duration = tl.segment.dur;
+    }
+  }
+  $("radioElapsed").textContent = fmtTime(elapsed);
+  $("radioDuration").textContent = fmtTime(duration);
+  var seek = $("radioSeek");
+  seek.disabled = !seekable;
+  seek.setAttribute("aria-label", radioSegment && radioSegment.kind === "anons"
+    ? "Spiker anonsu ilerlemesi" : "Radyo bölüm ilerlemesi");
+  if(document.activeElement !== seek){
+    seek.value = duration > 0 ? Math.round((elapsed / duration) * 1000) : 0;
+  }
+}
+function updateRadioUI(){
+  var box = $("radioBox");
+  var seg, label;
+  if(radioStarted && radioSegment){
+    seg = radioSegment;
+    label = radioSegmentLabel(seg, radioPlaying);
+  } else {
+    var nw = newsWindowAt(Date.now() / 1000);
+    var dw = nw ? null : djWindowAt(Date.now() / 1000);
+    if(nw){
+      seg = newsSegmentFor(nw);
+      label = radioSegmentLabel(seg, true);
+    } else if(dw){
+      seg = dw.segment;
+      label = radioSegmentLabel(seg, true);
+    } else {
+      var tl = radioTimelineAt(Date.now() / 1000);
+      seg = tl.segment;
+      label = seg.kind === "track" || seg.kind === "story"
+        ? "Şu an yayında"
+        : radioSegmentLabel(seg, true);
+    }
+  }
+  box.classList.toggle("playing", radioPlaying);
+  box.classList.add("started");
+  box.classList.toggle("announcing",
+    seg.kind === "anons" || seg.kind === "storyIntro" ||
+    seg.kind === "ident" || seg.kind === "news");
+  var img = $("radioPresenterImg");
+  var presenterImages = {
+    Elif: "assets/spiker-elif.webp",
+    Lale: "assets/spiker-lale.webp",
+    Cuma: "assets/dinleyici-0f29d17b2d17.webp"
+  };
+  var wantSrc = presenterImages[seg.presenter] || presenterImages.Elif;
+  if(img.getAttribute("src") !== wantSrc) img.setAttribute("src", wantSrc);
+  img.alt = "Spiker " + seg.presenter;
+  $("radioNowLabel").textContent = label;
+  $("radioNowTitle").textContent = seg.title;
+  var sub = seg.sub;
+  if(seg.kind === "anons") sub += " · anons bitince parça kendiliğinden başlayacak";
+  else if(seg.kind === "storyIntro") sub += " · birazdan hikaye başlayacak";
+  if(radioStarted){
+    sub += radioSynced ? " · herkesle aynı akış" : " · kişisel dinleme";
+  } else {
+    sub += " · Radyoyu Aç ile akışa katılın";
+  }
+  $("radioNowSub").textContent = sub;
+  $("radioPlayLabel").textContent = radioPlaying ? "Duraklat"
+    : (radioAutoplayPending ? "Başlatılıyor…"
+    : (radioStarted ? "Devam Et" : "Radyoyu Aç"));
+  $("radioPlayIcon").innerHTML = radioPlaying
+    ? '<path d="M6 5h4v14H6zM14 5h4v14h-4z"/>'
+    : '<path d="M8 5v14l11-7z"/>';
+  $("radioPlay").setAttribute("aria-pressed", radioPlaying ? "true" : "false");
+  $("radioPlay").setAttribute("aria-label", radioPlaying
+    ? "Radyoyu duraklat"
+    : (radioStarted ? "Radyoya devam et" : "Radyoyu aç, akışa katıl"));
+  $("radioStop").disabled = !radioStarted;
+  updateRadioProgress();
+}
+function stopOtherAudioForRadio(){
+  stopAnnounce();
+  stopPromo();
+}
+function applyRadioSeek(offset){
+  if(isFinite(radioAudio.duration) && radioAudio.duration > 0){
+    try{
+      radioAudio.currentTime = Math.max(0,
+        Math.min(offset, Math.max(0, radioAudio.duration - 0.05)));
+    }catch(e){}
+  }
+}
+function playRadioAudio(gen){
+  var p = radioAudio.play();
+  if(p && p.catch) p.catch(function(err){
+    if(gen !== radioGen || !radioStarted) return;
+    if(err && err.name === "NotAllowedError"){
+      radioPlaying = false;
+      clearRadioWatchdog();
+      clearRadioSyncTimer();
+      if(radioAutoplayPending){
+        /* Otomatik başlatma engellendi: akışa bağlı kalınır,
+           başlatma denemesi ses başlayana kadar yinelenir. */
+        radioAutoplayBlocked = true;
+        setRadioStatus("Radyo başlatılıyor… Ses başlamazsa sayfaya bir kez dokunun.");
+      } else {
+        setRadioStatus("Müzik başlatılamadı. Radyoyu Aç düğmesine bir kez daha basın; internet bağlantınızı da kontrol edin.");
+      }
+      updateRadioUI(); updateMediaSession();
+    }
+  });
+}
+function radioStatusForSegment(seg){
+  if(seg.kind === "anons"){
+    return seg.presenter + " sunuyor: " + seg.title +
+      " · anons bitince parça kendiliğinden başlayacak.";
+  }
+  if(seg.kind === "storyIntro"){
+    return "Hikaye Saati: " + seg.presenter + " sunuyor, birazdan \"" +
+      seg.title + "\" başlayacak.";
+  }
+  if(seg.kind === "story"){
+    return "Hikaye Saati: \"" + seg.title + "\" · anlatan Elif" +
+      (radioSynced ? " · herkesle aynı akıştasınız." : ".");
+  }
+  if(seg.kind === "ident"){
+    return "Vrijdag FM - Cuma FM · " + seg.presenter +
+      " ile istasyon tanıtımı, müzik birazdan devam edecek.";
+  }
+  if(seg.kind === "news"){
+    return "Haberler — " + seg.presenter +
+      " · saat başı haber bülteni, bitince müzik akışı sürer.";
+  }
+  if(seg.dj){
+    return "DJ Saati: " + seg.title +
+      " · her gece 22.00-02.00, herkes aynı parçayı aynı yerinden dinliyor.";
+  }
+  return radioSynced
+    ? "Canlı radyo akışı: " + seg.title +
+      " · herkes aynı parçayı aynı yerinden dinliyor."
+    : "Çalıyor: " + seg.title + " · kişisel dinleme.";
+}
+function loadRadioSegment(cycle, segPos, offset, segStartEpoch){
+  djActive = false;
+  djNightKey = null;
+  loadSegmentList(buildRadioSegments(cycle), segPos, offset, segStartEpoch, cycle);
+  radioOrder = radioSegmentCache.order;
+}
+function loadSegmentList(segments, segPos, offset, segStartEpoch, cycle){
+  newsActive = false;
+  newsHourStart = null;
+  radioCycle = cycle;
+  radioSegments = segments;
+  radioSegPos = ((segPos % radioSegments.length) + radioSegments.length) %
+    radioSegments.length;
+  radioSegment = radioSegments[radioSegPos];
+  radioSegStartEpoch = segStartEpoch != null ? segStartEpoch : null;
+  radioPos = radioSegment.pos;
+  radioIdx = radioSegment.idx;
+  radioPhase = radioSegment.kind;
+  mediaActive = "radio";
+  radioPlaying = true;
+  var key = radioCurrentKey();
+  if(radioLoadedKey !== key){
+    radioGen++;
+    radioLoadedKey = key;
+    radioPendingSeek = offset > 0 ? offset : null;
+    radioAudio.src = radioSegment.file;
+    radioAudio.load();
+    if(offset > 0) applyRadioSeek(offset);
+  } else if(offset != null && Math.abs(radioAudio.currentTime - offset) > 0.4){
+    radioPendingSeek = offset;
+    applyRadioSeek(offset);
+  }
+  setRadioStatus(radioStatusForSegment(radioSegment));
+  playRadioAudio(radioGen);
+  armRadioWatchdog();
+  updateRadioUI(); updateMediaSession();
+}
+function joinSyncedRadio(){
+  /* Ortak akışa şu anki bölümün şu anki saniyesinden katıl.
+     Saat başı haber penceresi açıksa önce habere, saat
+     başından geçen saniyenin yerinden katılınır. */
+  var now = Date.now() / 1000;
+  radioSynced = true;
+  radioStarted = true;
+  stopOtherAudioForRadio();
+  var secInHour = now % 3600;
+  if(secInHour < 300 || secInHour > 3300) fetchNewsBulletin(false);
+  var nw = newsWindowAt(now);
+  if(nw){
+    startNewsSegment(nw);
+    startRadioSyncTimer();
+    return;
+  }
+  var dw = djWindowAt(now);
+  if(dw){
+    if(dw.remaining < 1.2) dw = djWindowAt(now + dw.remaining + 0.05);
+    if(dw){ startDjSegment(dw); startRadioSyncTimer(); return; }
+  }
+  var tl = radioTimelineAt(now);
+  if(tl.remaining < 1.2) tl = radioTimelineAt(now + tl.remaining + 0.05);
+  loadRadioSegment(tl.cycle, tl.segPos, tl.offset, tl.segStartEpoch);
+  startRadioSyncTimer();
+}
+function syncRadioToTimeline(force){
+  /* Yüklenme gecikmesiyle akıştan geri kalındıysa yerine dön.
+     Haber penceresi açıksa akış kesilir, kapanınca dönülür. */
+  if(!radioStarted || !radioPlaying || !radioSynced) return;
+  var nowSec = Date.now() / 1000;
+  var nw = newsWindowAt(nowSec);
+  if(nw && !newsActive){ startNewsSegment(nw); return; }
+  if(newsActive){
+    if(!nw){ endNewsSegment(); return; }
+    if(radioAudio.readyState >= 2 &&
+       Math.abs(radioAudio.currentTime - nw.offset) > 4){
+      applyRadioSeek(nw.offset);
+      updateRadioProgress();
+    }
+    return;
+  }
+  var dw = djWindowAt(nowSec);
+  if(dw && !djActive){ startDjSegment(dw); return; }
+  if(djActive){
+    if(!dw){ endDjSegment(); return; }
+    if(dw.nightKey === djNightKey && dw.segPos === radioSegPos){
+      if(radioAudio.readyState >= 2 &&
+         Math.abs(radioAudio.currentTime - dw.offset) > 3){
+        applyRadioSeek(dw.offset);
+        updateRadioProgress();
+      }
+      return;
+    }
+    if(!force && radioSegStartEpoch != null &&
+       dw.segStartEpoch < radioSegStartEpoch - 1 &&
+       radioSegStartEpoch - dw.segStartEpoch < 20) return;
+    if(dw.remaining < 1.2) dw = djWindowAt(nowSec + dw.remaining + 0.05);
+    if(dw) startDjSegment(dw); else endDjSegment();
+    return;
+  }
+  var tl = radioTimelineAt(nowSec);
+  if(tl.cycle === radioCycle && tl.segPos === radioSegPos){
+    if(radioAudio.readyState >= 2 &&
+       Math.abs(radioAudio.currentTime - tl.offset) > 3){
+      applyRadioSeek(tl.offset);
+      updateRadioProgress();
+    }
+    return;
+  }
+  if(!force && radioSegStartEpoch != null &&
+     tl.segStartEpoch < radioSegStartEpoch - 1 &&
+     radioSegStartEpoch - tl.segStartEpoch < 20){
+    /* Bölüm akıştan bir saniye erken bitti; akış yetişene
+       kadar bekle, geri sarma. */
+    return;
+  }
+  if(tl.remaining < 1.2) tl = radioTimelineAt(Date.now() / 1000 + tl.remaining + 0.05);
+  loadRadioSegment(tl.cycle, tl.segPos, tl.offset, tl.segStartEpoch);
+}
+function advanceRadioSegment(){
+  if(newsActive){ endNewsSegment(); return; }
+  if(djActive && radioSynced){ syncRadioToTimeline(true); return; }
+  var nextPos = radioSegPos + 1;
+  var nextCycle = radioCycle;
+  var nextStart = radioSegStartEpoch != null && radioSegment
+    ? radioSegStartEpoch + radioSegment.dur : null;
+  if(nextPos >= radioSegments.length){
+    nextPos = 0;
+    nextCycle = radioCycle + 1;
+  }
+  if(radioCycle === -2){
+    loadSegmentList(radioSegments, nextPos, 0, nextStart, -2);
+  } else {
+    loadRadioSegment(nextCycle, nextPos, 0, nextStart);
+  }
+}
+function skipToNextTrackSegment(){
+  for(var i = radioSegPos + 1; i < radioSegments.length; i++){
+    if(radioSegments[i].kind === "anons"){
+      if(radioCycle === -2) loadSegmentList(radioSegments, i, 0, null, -2);
+      else loadRadioSegment(radioCycle, i, 0, null);
+      return;
+    }
+  }
+  if(radioCycle === -2){ loadSegmentList(radioSegments, 0, 0, null, -2); return; }
+  var segments = buildRadioSegments(radioCycle + 1);
+  for(var j = 0; j < segments.length; j++){
+    if(segments[j].kind === "anons"){
+      loadRadioSegment(radioCycle + 1, j, 0, null);
+      return;
+    }
+  }
+}
+function enterPersonalRadio(){
+  if(radioSynced){
+    radioSynced = false;
+    clearRadioSyncTimer();
+  }
+}
+function playRadio(){
+  if(blockIfOtherAudio("radio", setRadioStatus)) return;
+  if(radioStarted && radioSegment){ resumeRadio(); return; }
+  joinSyncedRadio();
+}
+function playRadioTrack(idx){
+  if(blockIfRadioFlow(setRadioStatus)) return;
+  if(blockIfOtherAudio("radio", setRadioStatus)) return;
+  if(idx >= DJ_OFFSET){
+    var segs = [];
+    DJ_TRACKS.forEach(function(t, i){
+      var gi = DJ_OFFSET + i, rt = RADIO_TRACKS[gi];
+      segs.push({ kind:"anons", idx:gi, pos:i, storyIdx:-1, dj:true,
+        presenter:rt.presenter, title:rt.name, sub:rt.sub,
+        file:rt.anons, dur:RADIO_ANONS_DURATIONS[gi] });
+      segs.push({ kind:"track", idx:gi, pos:i, storyIdx:-1, dj:true,
+        presenter:rt.presenter, title:rt.name, sub:rt.sub,
+        file:rt.file, dur:RADIO_TRACK_DURATIONS[gi] });
+    });
+    radioSynced = false;
+    radioStarted = true;
+    djActive = false; djNightKey = null;
+    clearRadioSyncTimer();
+    stopOtherAudioForRadio();
+    loadSegmentList(segs, (idx - DJ_OFFSET) * 2, 0, null, -2);
+    return;
+  }
+  /* Listeden seçilen parça kişisel dinlemedir: anonsuyla
+     baştan çalar, akış o döngünün sırasıyla sürer. Ortak
+     akışa dönmek için Durdurup Radyoyu Aç'a basılır. */
+  var tl = radioTimelineAt(Date.now() / 1000);
+  var segments = buildRadioSegments(tl.cycle);
+  for(var i = 0; i < segments.length; i++){
+    if(segments[i].kind === "anons" && segments[i].idx === idx){
+      radioSynced = false;
+      radioStarted = true;
+      clearRadioSyncTimer();
+      stopOtherAudioForRadio();
+      loadRadioSegment(tl.cycle, i, 0, null);
+      return;
+    }
+  }
+}
+function resumeRadio(){
+  if(radioSynced){
+    /* Gerçek radyo gibi: devam etmek, akışın o anki yerine
+       dönmektir; duraklatılan yerden sürmez. */
+    joinSyncedRadio();
+    return;
+  }
+  stopOtherAudioForRadio();
+  mediaActive = "radio";
+  radioPlaying = true;
+  if(radioAudio.ended){ advanceRadioSegment(); return; }
+  setRadioStatus(radioStatusForSegment(radioSegment));
+  playRadioAudio(radioGen);
+  armRadioWatchdog();
+  updateRadioUI(); updateMediaSession();
+}
+function pauseRadio(){
+  /* Kullanıcı duraklattıysa veya başka bir ses başladıysa
+     otomatik başlatma denemeleri de biter. */
+  var wasAutoplayPending = radioAutoplayPending;
+  radioAutoplayPending = false;
+  radioAutoplayBlocked = false;
+  if(!radioPlaying){
+    if(wasAutoplayPending && radioStarted) updateRadioUI();
+    return;
+  }
+  radioPlaying = false;
+  clearRadioWatchdog();
+  clearRadioSyncTimer();
+  radioAudio.pause();
+  setRadioStatus(radioSynced
+    ? "Duraklatıldı. Devam Et'e basınca radyo, o an yayında olan bölümden sürer; herkesle aynı yerden dinlersiniz."
+    : "Duraklatıldı: " + radioSegment.title +
+      " · devam etmek için Devam Et'e basın.");
+  updateRadioUI();
+  if(mediaActive === "radio") updateMediaSession();
+}
+function stopRadio(){
+  radioAutoplayPending = false;
+  radioAutoplayBlocked = false;
+  if(!radioStarted) return;
+  radioPlaying = false;
+  radioStarted = false;
+  radioSynced = true;
+  newsActive = false;
+  newsHourStart = null;
+  djActive = false;
+  djNightKey = null;
+  clearRadioWatchdog();
+  clearRadioSyncTimer();
+  radioGen++;
+  radioAudio.pause();
+  try{ radioAudio.currentTime = 0; }catch(e){}
+  radioSegPos = -1;
+  radioSegment = null;
+  radioSegStartEpoch = null;
+  radioPos = -1;
+  radioIdx = -1;
+  radioPhase = null;
+  radioLoadedKey = null;
+  radioPendingSeek = null;
+  setRadioStatus("Radyo durduruldu. Tekrar dinlemek için Radyoyu Aç'a basın; akışa o anki yerinden katılırsınız.");
+  updateRadioUI();
+  if(mediaActive === "radio") updateMediaSession();
+}
+function nextRadio(){
+  if(!radioStarted){ playRadio(); return; }
+  if(!radioPlaying && blockIfOtherAudio("radio", setRadioStatus)) return;
+  clearRadioWatchdog();
+  if(newsActive){
+    /* Haberden çıkıp kişisel dinlemeye geç: sıradaki parça,
+       akışın o anki bölümünün sonrasından seçilir. */
+    var tl = radioTimelineAt(Date.now() / 1000);
+    radioCycle = tl.cycle;
+    radioSegments = buildRadioSegments(tl.cycle);
+    radioSegPos = tl.segPos;
+    radioSegment = tl.segment;
+    newsActive = false;
+    newsHourStart = null;
+  }
+  djActive = false; djNightKey = null;
+  enterPersonalRadio();
+  skipToNextTrackSegment();
+}
+function prevRadio(){
+  if(!radioStarted){ playRadio(); return; }
+  if(!radioPlaying && blockIfOtherAudio("radio", setRadioStatus)) return;
+  clearRadioWatchdog();
+  if(newsActive){
+    var tl = radioTimelineAt(Date.now() / 1000);
+    radioCycle = tl.cycle;
+    radioSegments = buildRadioSegments(tl.cycle);
+    radioSegPos = tl.segPos;
+    radioSegment = tl.segment;
+    newsActive = false;
+    newsHourStart = null;
+  }
+  if(!radioSynced && radioSegment && radioSegment.kind === "track" &&
+     radioAudio.currentTime > 3 && radioPlaying){
+    radioAudio.currentTime = 0;
+    updateRadioUI();
+    return;
+  }
+  djActive = false; djNightKey = null;
+  enterPersonalRadio();
+  for(var i = radioSegPos - 1; i >= 0; i--){
+    if(radioSegments[i].kind === "anons" &&
+       !(radioSegment.kind === "track" && i === radioSegPos - 1)){
+      if(radioCycle === -2) loadSegmentList(radioSegments, i, 0, null, -2);
+      else loadRadioSegment(radioCycle, i, 0, null);
+      return;
+    }
+  }
+  if(radioCycle === -2){ loadSegmentList(radioSegments, radioSegments.length - 2, 0, null, -2); return; }
+  var segments = buildRadioSegments(radioCycle - 1);
+  for(var j = segments.length - 1; j >= 0; j--){
+    if(segments[j].kind === "anons"){
+      loadRadioSegment(radioCycle - 1, j, 0, null);
+      return;
+    }
+  }
+}
+radioAudio.addEventListener("timeupdate", updateRadioProgress);
+radioAudio.addEventListener("loadedmetadata", function(){
+  if(radioPendingSeek != null){
+    applyRadioSeek(radioPendingSeek);
+    radioPendingSeek = null;
+  }
+  updateRadioProgress();
+  armRadioWatchdog();
+});
+radioAudio.addEventListener("playing", function(){
+  if(radioSegment && (radioSegment.kind === "track" || radioSegment.kind === "story")){
+    radioErrors = 0;
+  }
+  if(radioStarted && radioPlaying && radioSynced) syncRadioToTimeline(false);
+});
+radioAudio.addEventListener("ended", function(){
+  if(!radioStarted || !radioPlaying) return;
+  if(newsActive){ endNewsSegment(); return; }
+  if(djActive && radioSynced){ syncRadioToTimeline(true); return; }
+  if(radioSynced){
+    var tl = radioTimelineAt(Date.now() / 1000);
+    if(tl.cycle === radioCycle && tl.segPos === radioSegPos){
+      advanceRadioSegment();
+    } else {
+      syncRadioToTimeline(true);
+    }
+  } else {
+    advanceRadioSegment();
+  }
+});
+radioAudio.addEventListener("error", function(){
+  if(!radioStarted || !radioPlaying) return;
+  if(radioLoadedKey !== radioCurrentKey()) return;
+  if(newsActive){
+    /* Bülten yüklenemezse akış beklemez, müzik sürer. */
+    endNewsSegment();
+    setRadioStatus("Haber bülteni yüklenemedi, müzik akışı sürüyor.");
+    return;
+  }
+  if(djActive && radioSynced){ syncRadioToTimeline(true); return; }
+  radioErrors++;
+  if(radioErrors >= RADIO_TRACKS.length){
+    radioPlaying = false;
+    clearRadioWatchdog();
+    clearRadioSyncTimer();
+    setRadioStatus("Parçalar yüklenemedi. İnternet bağlantınızı kontrol edip tekrar deneyin.");
+    updateRadioUI(); updateMediaSession();
+    return;
+  }
+  /* Yüklenemeyen bölüm akışı kilitlemesin: kişisel dinlemeye
+     geçip sıradaki parçadan devam et. */
+  enterPersonalRadio();
+  skipToNextTrackSegment();
+  setRadioStatus("Bir bölüm yüklenemedi, sıradaki parçadan devam ediliyor. İnternet bağlantınızı kontrol edin.");
+});
+$("radioPlay").addEventListener("click", function(){
+  if(radioPlaying) pauseRadio(); else playRadio();
+});
+$("radioStop").addEventListener("click", stopRadio);
+/* ================= Saat başı haber kesintisi =================
+   Her saat başında (Europe/Amsterdam) taze haber bülteni
+   senkron akışı keser: haber sunucusundaki haber.json
+   (presenter / generated_at / valid_hour / duration_sec)
+   saatten birkaç dakika önce ve saat başında yoklanır.
+   Bülten bu saate aitse (valid_hour bu saat başı, ya da
+   son 70 dakika içinde üretilmiş ve eski saate ait
+   değilse) haber, saat başından geçen saniyenin yerinden
+   çalar; geç katılan da herkesle aynı yerden duyar.
+   Bülten yoksa/bayat ise akış hiç kesilmez. Haber bitince
+   müzik, zaman çizelgesinin o anki bölümünden sürer.
+   Kişisel dinleme (listeden parça, Sonraki, ilerleme
+   çubuğu) haberle kesilmez. */
+function newsHourStartSec(nowSec){
+  /* Amsterdam UTC+1/+2: saat başı epoch'ta da saat başıdır. */
+  return Math.floor(nowSec / 3600) * 3600;
+}
+function newsWindowAt(nowSec){
+  if(!RADIO_NEWS_SLOT.enabled || !newsInfo) return null;
+  /* Haber yalnız 07.00-22.00 (Europe/Amsterdam) saat başlarında;
+     22.00-07.00 arası haber yok, DJ Saati kesilmez. */
+  var amsHour = amsterdamParts(nowSec).h;
+  if(amsHour < 7 || amsHour >= 22) return null;
+  var hourStart = newsHourStartSec(nowSec);
+  var offset = nowSec - hourStart;
+  var duration = newsInfo.duration;
+  if(!(duration >= 20 && duration <= 600)) return null;
+  if(offset < 0 || offset >= duration) return null;
+  if(newsDoneHour === hourStart) return null;
+  var valid = newsInfo.validHourSec;
+  var eligible = false;
+  if(valid === hourStart){
+    eligible = true;
+  } else if(valid != null && valid < hourStart && valid >= hourStart - 3600 &&
+      newsInfo.generatedMs != null &&
+      newsInfo.generatedMs >= (nowSec - 70 * 60) * 1000 &&
+      newsInfo.generatedMs <= nowSec * 1000 + 5 * 60 * 1000){
+    /* valid_hour bir önceki saate yazılmış ama bülten taze:
+       bayat bülten (70 dakikadan eski) akışa girmez. */
+    eligible = true;
+  } else if(valid == null && newsInfo.generatedMs != null &&
+      newsInfo.generatedMs >= (nowSec - 70 * 60) * 1000 &&
+      newsInfo.generatedMs <= nowSec * 1000 + 5 * 60 * 1000){
+    eligible = true;
+  }
+  if(!eligible) return null;
+  return { hourStart:hourStart, offset:offset, duration:duration,
+    presenter:newsInfo.presenter };
+}
+function newsSegmentFor(nw){
+  return { kind:"news", idx:-1, pos:-1, storyIdx:-1,
+    presenter:nw.presenter,
+    title:"Haberler — " + nw.presenter,
+    sub:"Saat başı haber bülteni · Türkiye, Hollanda, dünya, spor ve hava",
+    /* Saat damgası, önceki saatin önbellekteki bültenini engeller. */
+    file:RADIO_NEWS_SLOT.mp3Url + "?v=" + nw.hourStart,
+    dur:nw.duration };
+}
+function startNewsSegment(nw){
+  newsActive = true;
+  newsHourStart = nw.hourStart;
+  radioSegment = newsSegmentFor(nw);
+  radioSegStartEpoch = nw.hourStart;
+  radioPos = -1;
+  radioIdx = -1;
+  radioPhase = "news";
+  mediaActive = "radio";
+  radioPlaying = true;
+  clearRadioWatchdog();
+  var key = radioCurrentKey();
+  if(radioLoadedKey !== key){
+    radioGen++;
+    radioLoadedKey = key;
+    radioPendingSeek = nw.offset > 0 ? nw.offset : null;
+    radioAudio.src = radioSegment.file;
+    radioAudio.load();
+    if(nw.offset > 0) applyRadioSeek(nw.offset);
+  } else if(Math.abs(radioAudio.currentTime - nw.offset) > 0.4){
+    radioPendingSeek = nw.offset;
+    applyRadioSeek(nw.offset);
+  }
+  setRadioStatus(radioStatusForSegment(radioSegment));
+  playRadioAudio(radioGen);
+  updateRadioUI(); updateMediaSession();
+}
+function endNewsSegment(){
+  if(newsHourStart != null) newsDoneHour = newsHourStart;
+  newsActive = false;
+  newsHourStart = null;
+  joinSyncedRadio();
+}
+function fetchNewsBulletin(force){
+  if(!RADIO_NEWS_SLOT.enabled || newsFetchInFlight) return;
+  var nowMs = Date.now();
+  if(!force && nowMs - newsLastFetchMs < 20000) return;
+  newsLastFetchMs = nowMs;
+  newsFetchInFlight = true;
+  fetch(RADIO_NEWS_SLOT.jsonUrl + "?t=" + Math.floor(nowMs / 60000), { cache:"no-store" })
+    .then(function(r){
+      if(!r.ok) throw new Error("haber " + r.status);
+      return r.json();
+    })
+    .then(function(data){
+      var presenter = ["Elif", "Lale", "Cuma"].indexOf(data.presenter) >= 0
+        ? data.presenter : "Elif";
+      var generatedMs = Date.parse(data.generated_at);
+      var validMs = Date.parse(data.valid_hour);
+      var duration = parseFloat(data.duration_sec);
+      newsInfo = {
+        presenter:presenter,
+        generatedMs:isFinite(generatedMs) ? generatedMs : null,
+        validHourSec:isFinite(validMs) ? Math.round(validMs / 1000) : null,
+        duration:isFinite(duration) && duration > 0 ? duration : 170
+      };
+      if(radioStarted && radioPlaying && radioSynced){
+        syncRadioToTimeline(false);
+      } else if(!radioStarted){
+        updateRadioUI();
+      }
+    })
+    .catch(function(){
+      /* Bülten alınamazsa akış kesintisiz sürer; elde bu saate
+         ait geçerli bülten varsa o korunur. */
+    })
+    .then(function(){ newsFetchInFlight = false; });
+}
+function newsTick(){
+  var nowSec = Date.now() / 1000;
+  var hourStart = newsHourStartSec(nowSec);
+  var secInHour = nowSec - hourStart;
+  if(!newsActive){
+    /* Saat başından birkaç dakika önce ve saat başında yokla. */
+    var slots = [0, 55 * 60, 59 * 60];
+    for(var i = 0; i < slots.length; i++){
+      if(secInHour >= slots[i] && secInHour < slots[i] + 6 &&
+         newsLastFetchMs < (hourStart + slots[i]) * 1000){
+        fetchNewsBulletin(true);
+        break;
+      }
+    }
+    /* Bülten henüz hazır değilse pencere kapanana kadar dene. */
+    var needRetry =
+      (secInHour >= 55 * 60 &&
+        !(newsInfo && newsInfo.validHourSec === hourStart + 3600)) ||
+      (secInHour < 4 * 60 &&
+        !(newsInfo && newsInfo.validHourSec === hourStart));
+    if(needRetry) fetchNewsBulletin(false);
+  }
+  if(radioStarted && radioPlaying && radioSynced){
+    var nw = newsWindowAt(nowSec);
+    if(nw && !newsActive) startNewsSegment(nw);
+    else if(newsActive && !nw) endNewsSegment();
+    else if(newsActive && nw && radioAudio.readyState >= 2 &&
+        Math.abs(radioAudio.currentTime - nw.offset) > 5){
+      applyRadioSeek(nw.offset);
+      updateRadioProgress();
+    }
+  } else if(!radioStarted){
+    var nw2 = newsWindowAt(nowSec);
+    var key = nw2 ? "news:" + nw2.hourStart : "";
+    if(key !== newsDisplayKey){
+      newsDisplayKey = key;
+      updateRadioUI();
+    }
+  }
+}
+fetchNewsBulletin(true);
+setInterval(newsTick, 1000);
+setInterval(function(){
+  if(!radioStarted) updateRadioUI();
+}, 5000);
+
+/* Ses kontrolü */
+function radioVolumeValue(){
+  var v = parseInt($("radioVolume").value, 10);
+  return isNaN(v) ? 1 : Math.max(0, Math.min(100, v)) / 100;
+}
+function applyVolume(){
+  var v = radioVolumeValue();
+  radioAudio.volume = v;
+  announceAudio.volume = v;
+  promoAudio.volume = v;
+  $("volPct").textContent = "%" + Math.round(v * 100);
+}
+$("radioVolume").addEventListener("input", applyVolume);
+$("volDown").addEventListener("click", function(){
+  $("radioVolume").value = Math.max(0, parseInt($("radioVolume").value,10) - 10); applyVolume();
+});
+$("volUp").addEventListener("click", function(){
+  $("radioVolume").value = Math.min(100, parseInt($("radioVolume").value,10) + 10); applyVolume();
+});
+applyVolume();
+
+/* Başlat */
+renderSchedule();
+updateRadioUI();
+updateCurrentHost();
+setInterval(function(){ updateScheduleActive(); updateCurrentHost(); }, 30000);
+
+/* ================= Otomatik başlatma (?autoplay=1) =================
+   Vites Radyo gibi bir sayfadan gömülü açıldığında dinleyici
+   zaten Oynat'a basmıştır; radyo tıklama beklemeden senkron
+   akışa o anki yerinden katılır. Tarayıcı otomatik sesi
+   engellerse deneme, ses başlayana kadar yinelenir: düzenli
+   aralıklarla, sayfa görünür/odaklı olunca ve dinleyici
+   sayfaya ilk kez dokununca. Kullanıcı duraklatır/durdurur
+   veya başka bir ses başlatırsa denemeler biter. */
+(function initRadioAutoplay(){
+  if(!/[?&]autoplay=(1|true|yes)(&|$)/i.test(location.search)) return;
+  radioAutoplayPending = true;
+  var lastAttemptMs = 0;
+  var timer = null;
+  function otherAudioPlaying(){
+    return !!announcePlayingKey || promoPlaying || casterAssumedPlaying;
+  }
+  function cleanup(started){
+    radioAutoplayPending = false;
+    radioAutoplayBlocked = false;
+    if(timer){ clearInterval(timer); timer = null; }
+    document.removeEventListener("pointerdown", onInteract);
+    document.removeEventListener("pointerup", onInteract);
+    document.removeEventListener("touchend", onInteract);
+    document.removeEventListener("click", onInteract);
+    document.removeEventListener("keydown", onInteract);
+    document.removeEventListener("visibilitychange", onVisible);
+    window.removeEventListener("focus", onVisible);
+    window.removeEventListener("pageshow", onVisible);
+    window.removeEventListener("load", onVisible);
+    radioAudio.removeEventListener("playing", onPlaying);
+    if(started && radioSegment){
+      setRadioStatus(radioStatusForSegment(radioSegment));
+    }
+    if(radioStarted) updateRadioUI();
+  }
+  function tryStart(){
+    if(!radioAutoplayPending) return;
+    if(otherAudioPlaying()){ cleanup(false); return; }
+    if(radioStarted && !radioAudio.paused){ cleanup(true); return; }
+    radioAutoplayBlocked = false;
+    lastAttemptMs = Date.now();
+    playRadio();
+    setRadioStatus("Radyo başlatılıyor… Ses başlamazsa sayfaya bir kez dokunun.");
+    updateRadioUI();
+  }
+  function tick(){
+    if(!radioAutoplayPending){ cleanup(false); return; }
+    if(otherAudioPlaying()){ cleanup(false); return; }
+    if(radioStarted && !radioAudio.paused){ cleanup(true); return; }
+    if(radioAutoplayBlocked){ tryStart(); return; }
+    var sinceAttempt = Date.now() - lastAttemptMs;
+    if(radioStarted && radioPlaying && radioAudio.paused &&
+       sinceAttempt > 10000){
+      /* Yükleme takıldıysa akışın o anki yerinden yeniden katıl. */
+      tryStart();
+    } else if(radioStarted && !radioPlaying && sinceAttempt > 3000){
+      /* Engelleme dışında bir nedenle başlayamadı (ör. parçalar
+         yüklenemedi); hata durumu ekranda kalır, deneme biter. */
+      cleanup(false);
+    }
+  }
+  function onInteract(e){
+    if(!radioAutoplayPending) return;
+    /* Düğme/bağlantı dokunuşları kendi işini yapar; özellikle
+       Radyoyu Aç düğmesi başlat/duraklat seçimini kendisi yönetir. */
+    var t = e.target;
+    if(t && t.closest &&
+       t.closest("button, a, input, select, textarea, [role='button']")) return;
+    tryStart();
+  }
+  function onVisible(){
+    if(document.hidden) return;
+    if(radioAutoplayPending && radioAutoplayBlocked) tryStart();
+  }
+  function onPlaying(){
+    if(radioAutoplayPending) cleanup(true);
+  }
+  document.addEventListener("pointerdown", onInteract);
+  document.addEventListener("pointerup", onInteract);
+  document.addEventListener("touchend", onInteract);
+  document.addEventListener("click", onInteract);
+  document.addEventListener("keydown", onInteract);
+  document.addEventListener("visibilitychange", onVisible);
+  window.addEventListener("focus", onVisible);
+  window.addEventListener("pageshow", onVisible);
+  window.addEventListener("load", onVisible);
+  radioAudio.addEventListener("playing", onPlaying);
+  tryStart();
+  timer = setInterval(tick, 1500);
+})();
+
+</script>
+</body>
+</html>
