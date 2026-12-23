@@ -1107,7 +1107,7 @@ var PROGRAMS = [
   { start:"15.00", host:"Elif", end:"18.00", name:"İstek Saati", desc:"Dinleyici istekleri ve sevilen şarkılar." },
   { start:"18.00", host:"Elif, Lale ve Cuma", end:"20.00", name:"Oyun Havaları Saati", desc:"38 taş plak oyun havası: Kolbastı, Harmandalı, halay, karşılama, çiftetelli ve zeybek. Radyo akışında taş plak oyun havaları çalar." },
   { start:"20.00", host:"Lale", end:"20.30", name:"Gurbet Akşamı", desc:"Memleket türküleri, sohbet ve selamlar." },
-  { start:"20.30", host:"Lale", end:"21.00", name:"Şiir Saati", desc:"Her akşam 20.30'da Lale, sakin fon müziğiyle iki şiir okur: Yunus Emre, Karacaoğlan, Pir Sultan Abdal, Ahmet Haşim ve Orhan Veli'den." },
+  { start:"20.30", host:"Lale", end:"21.00", name:"Şiir Saati", desc:"Her akşam 20.30–21.00 arası Lale, sakin fon müziği aralarıyla şiirler okur: Yunus Emre, Karacaoğlan, Pir Sultan Abdal, Ahmet Haşim ve Orhan Veli'den." },
   { start:"21.00", host:"Lale", end:"22.00", name:"Hikaye Saati — Akşam", desc:"Günün son hikayesi: gurbet ve çocuk hikayeleri." },
   { start:"22.00", host:"Elif, Lale ve Cuma", end:"26.00", name:"DJ Saati", desc:"Telifsiz DJ ve elektronik dans müzikleri; her gece sıra yeniden karışır, herkes aynı parçayı aynı yerinden dinler. Gece haber yoktur (22.00–07.00), DJ kesilmez." },
   { start:"02.00", host:"Lale", end:"07.00", name:"Gece Sakinliği", desc:"Sakin müzik ve gece hikayeleriyle kapanış." }
@@ -1792,10 +1792,10 @@ function radioTimelineAt(epochSec){
 
 
 /* ================= Şiir Saati penceresi =================
-   Her akşam 20.30 Europe/Amsterdam: Lale, sakin fon müziğiyle
-   iki şiir okur. Şiirler gün bazlı dönüşür (16 şiirlik havuz,
-   her akşam sıradaki iki şiir); herkes aynı şiiri aynı
-   saniyeden duyar. Blok bitince normal akışa dönülür;
+   Her akşam 20.30-21.00 Europe/Amsterdam: Lale, sakin fon
+   müziği aralarıyla şiirler okur; blok yarım saati doldurur.
+   Şiirler gün bazlı dönüşür (16 şiirlik havuz, başlangıç her
+   akşam ilerler); herkes aynı şiiri aynı saniyeden duyar.
    21.00 haber/Hikaye Saati düzeni bozulmaz. */
 var SIIR_POEMS = [
   { poet:"Yunus Emre", title:"Gelin Tanış Olalım", file:"assets/siir-01.mp3", dur:17.73 },
@@ -1817,28 +1817,41 @@ var SIIR_POEMS = [
 ];
 var SIIR_INTRO = { file:"assets/siir-giris.mp3", dur:8.09 };
 var SIIR_OUTRO = { file:"assets/siir-kapanis.mp3", dur:7.62 };
+var SIIR_FON = { file:"assets/muzik-06-sakin-piyano.mp3", dur:90 };
 function siirWindowAt(epochSec){
   var p = amsterdamParts(epochSec);
   var secOfDay = p.h * 3600 + p.mi * 60 + p.s;
   var start = 20 * 3600 + 30 * 60;
   if(secOfDay < start || secOfDay >= 21 * 3600) return null;
   var dayNum = Math.floor(Date.UTC(p.y, p.mo - 1, p.d) / 86400000);
-  var i1 = ((dayNum * 2) % SIIR_POEMS.length + SIIR_POEMS.length) % SIIR_POEMS.length;
-  var i2 = (i1 + 1) % SIIR_POEMS.length;
+  var idx = ((dayNum * 2) % SIIR_POEMS.length + SIIR_POEMS.length) % SIIR_POEMS.length;
   var segments = [
     { kind:"siir", idx:-1, pos:0, storyIdx:-1, siir:true, presenter:"Lale",
       title:"Şiir Saati", sub:"Akşam şiirleri · Lale sunuyor",
-      file:SIIR_INTRO.file, dur:SIIR_INTRO.dur },
-    { kind:"siir", idx:i1, pos:1, storyIdx:-1, siir:true, presenter:"Lale",
-      title:SIIR_POEMS[i1].title, sub:SIIR_POEMS[i1].poet + " · Şiir Saati",
-      file:SIIR_POEMS[i1].file, dur:SIIR_POEMS[i1].dur },
-    { kind:"siir", idx:i2, pos:2, storyIdx:-1, siir:true, presenter:"Lale",
-      title:SIIR_POEMS[i2].title, sub:SIIR_POEMS[i2].poet + " · Şiir Saati",
-      file:SIIR_POEMS[i2].file, dur:SIIR_POEMS[i2].dur },
-    { kind:"siir", idx:-1, pos:3, storyIdx:-1, siir:true, presenter:"Lale",
-      title:"Şiir Saati", sub:"Akşam şiirleri sona erdi · müzik devam ediyor",
-      file:SIIR_OUTRO.file, dur:SIIR_OUTRO.dur }
+      file:SIIR_INTRO.file, dur:SIIR_INTRO.dur }
   ];
+  var total = SIIR_INTRO.dur;
+  var poemCount = 0;
+  while(total + SIIR_POEMS[idx].dur + SIIR_OUTRO.dur <= 1800){
+    var poem = SIIR_POEMS[idx];
+    segments.push({ kind:"siir", idx:idx, pos:segments.length, storyIdx:-1,
+      siir:true, presenter:"Lale", title:poem.title,
+      sub:poem.poet + " · Şiir Saati", file:poem.file, dur:poem.dur });
+    total += poem.dur;
+    idx = (idx + 1) % SIIR_POEMS.length;
+    poemCount++;
+    if(poemCount % 2 === 0 &&
+       total + SIIR_FON.dur + SIIR_OUTRO.dur <= 1800){
+      segments.push({ kind:"siir", idx:-2, pos:segments.length, storyIdx:-1,
+        siir:true, presenter:"Lale", title:"Sakin Piyano",
+        sub:"Şiir Saati · sakin fon", file:SIIR_FON.file, dur:SIIR_FON.dur });
+      total += SIIR_FON.dur;
+    }
+  }
+  segments.push({ kind:"siir", idx:-1, pos:segments.length, storyIdx:-1,
+    siir:true, presenter:"Lale", title:"Şiir Saati",
+    sub:"Akşam şiirleri sona erdi · müzik devam ediyor",
+    file:SIIR_OUTRO.file, dur:SIIR_OUTRO.dur });
   var rem = secOfDay - start;
   for(var i = 0; i < segments.length; i++){
     var seg = segments[i];
