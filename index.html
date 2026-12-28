@@ -988,10 +988,15 @@ function updateMediaSession(){
   try{
     var seg = (typeof radioSegment !== "undefined") ? radioSegment : null;
     navigator.mediaSession.metadata = new MediaMetadata({
-      title: seg ? seg.title : "Vrijdag FM - Cuma FM",
-      artist: seg ? (seg.presenter + " · Vrijdag FM - Cuma FM") : "Vrijdag FM - Cuma FM",
+      title: seg ? ((seg.kind === "anons" || seg.kind === "storyIntro"
+        ? seg.presenter + " sunuyor: " : "") + seg.title)
+        : "Vrijdag FM - Cuma FM",
+      artist: seg ? ((seg.kind === "track" ? seg.sub
+        : seg.presenter + " sunuyor") + " — Vrijdag FM - Cuma FM")
+        : "Vrijdag FM - Cuma FM",
       album: "Vrijdag FM - Cuma FM",
-      artwork: [{ src:"assets/vrijdag-fm-cuma-fm-logo.webp", sizes:"512x512", type:"image/webp" }]
+      artwork: radioArtwork(seg ? seg.presenter : null,
+        !!seg && seg.kind !== "track" && seg.kind !== "story")
     });
     navigator.mediaSession.playbackState =
       (typeof radioPlaying !== "undefined" && radioPlaying) ? "playing" : "paused";
@@ -1240,7 +1245,7 @@ function announce(hostId, kind){
     " çalınıyor… Durdurmak için düğmeye tekrar basın.";
   syncAnnounceButtons();
   announceAudio.volume = radioVolumeValue();
-  announceAudio.src = ANNOUNCE_FILES[hostId][kind];
+  announceAudio.src = ANNOUNCE_FILES[hostId][kind] + "?v=20261228b";
   var p = announceAudio.play();
   if(p && p.catch) p.catch(function(){
     if(announcePlayingKey !== key) return;
@@ -1279,7 +1284,7 @@ $("promoPlay").addEventListener("click", function(){
   $("promoPlay").setAttribute("aria-pressed", "true");
   $("promoStatus").textContent = "Tanıtım çalınıyor… Durdurmak için düğmeye tekrar basın.";
   promoAudio.volume = radioVolumeValue();
-  promoAudio.src = "assets/tanitim-elif-04.mp3";
+  promoAudio.src = "assets/tanitim-elif-04.mp3?v=20261228b";
   var p = promoAudio.play();
   if(p && p.catch) p.catch(function(){
     promoPlaying = false;
@@ -1578,38 +1583,37 @@ var RADIO_TRACK_DURATIONS = [
   207.93, 174.55, 185.62, 220.00
 ];
 var RADIO_ANONS_DURATIONS = [
-  14.70, 13.52, 10.52, 14.36, 10.48, 12.05, 11.56, 12.20,
-  11.00, 13.36, 11.24, 10.52, 10.84, 12.32, 12.57, 11.92,
-  10.84, 11.80, 11.32, 11.80, 13.04, 14.72, 10.72, 11.28,
-  11.84, 12.56, 12.79, 8.52, 9.88, 9.08, 9.80, 7.32,
-  10.66, 8.32, 8.56, 11.84, 9.84, 9.34, 8.42, 8.82,
-  7.86, 9.26, 7.18, 8.26, 7.78, 7.34, 8.26, 7.18,
-  7.54, 8.66, 7.30, 7.98, 7.94, 8.06, 7.90, 8.46,
-  7.26, 7.06, 7.62, 7.14, 7.06, 9.50, 7.50, 6.74,
-  9.18, 7.34, 7.70, 7.22, 7.14, 7.82, 9.46, 7.78,
-  7.42, 7.50, 7.14, 6.26, 8.14, 6.70, 7.42, 8.18,
-  8.06, 7.10, 8.54, 8.06, 8.14, 9.86, 6.86, 6.70,
-  9.04, 9.99, 5.38, 5.50, 5.62, 6.02, 7.98, 7.08,
-  5.74, 4.02, 4.30, 4.34, 4.94, 4.54,
-  /* DJ_DUR_RADIO_ANONS_DURATIONS */
-  7.57, 9.20, 8.78, 8.61, 9.41, 8.96, 9.00, 10.01,
-  8.84, 8.28, 9.13, 8.02, 8.19, 9.10, 8.77, 8.27,
-  9.28, 8.49, 8.61, 10.56, 8.93, 8.52, 9.32, 9.01,
-  8.58, 10.01, 8.43, 9.92, 8.77, 8.74, 8.78, 8.81,
-  9.57, 9.12, 8.48, 7.95, 8.85, 7.85, 9.33, 7.75,
-  8.72, 9.28, 8.47, 7.26, 9.38, 8.75, 8.86, 9.42,
-  8.84, 8.60, 9.36, 8.77, 8.10, 7.45, 9.34, 8.38,
-  8.21, 8.77, 8.73, 8.68, 8.61, 7.60, 8.29, 9.42,
-  8.36, 8.28, 9.42, 8.41
+  15.50, 14.34, 11.34, 15.18, 11.30, 12.85, 12.38, 13.02,
+  11.82, 14.18, 12.06, 11.34, 11.66, 13.14, 13.37, 12.74,
+  11.66, 12.62, 12.14, 12.62, 13.86, 15.54, 11.54, 12.10,
+  12.66, 13.38, 13.59, 9.34, 10.70, 9.90, 10.62, 8.14,
+  11.46, 9.14, 9.38, 12.64, 10.64, 10.16, 9.24, 9.64,
+  8.68, 10.08, 8.00, 9.08, 8.60, 8.16, 9.08, 8.00,
+  8.36, 9.48, 8.12, 8.80, 8.76, 8.88, 8.72, 9.28,
+  8.08, 7.88, 8.44, 7.96, 7.88, 10.32, 8.32, 7.56,
+  10.00, 8.16, 8.52, 8.04, 7.96, 8.64, 10.28, 8.60,
+  8.24, 8.32, 7.96, 7.08, 8.96, 7.52, 8.24, 9.00,
+  8.88, 7.92, 9.36, 8.88, 8.96, 10.68, 7.68, 7.52,
+  9.84, 10.79, 6.20, 6.32, 6.44, 6.84, 6.40, 7.88,
+  6.56, 4.84, 5.12, 5.16, 5.76, 5.36, 11.78, 11.90,
+  11.70, 11.66, 11.90, 11.30, 12.94, 11.82, 9.90, 9.38,
+  12.62, 10.42, 11.94, 11.34, 10.74, 11.02, 11.54, 10.34,
+  9.30, 11.98, 11.98, 10.58, 13.06, 12.38, 12.34, 12.70,
+  11.70, 10.66, 11.22, 9.34, 11.70, 11.86, 12.66, 10.50,
+  11.66, 10.70, 10.50, 10.90, 11.94, 9.14, 12.90, 11.42,
+  12.02, 11.06, 12.90, 10.54, 11.70, 11.82, 10.54, 10.14,
+  12.82, 11.82, 11.54, 9.30, 12.02, 10.66, 10.26, 11.78,
+  10.06, 9.38, 12.38, 10.06, 11.94, 13.22, 11.34, 10.54,
+  12.62, 10.50
 ];
 var RADIO_STORY_DURATIONS = [
-  62.68, 54.16, 60.60, 59.00, 53.76, 68.12, 62.84, 66.88,
-  61.36, 60.36, 64.24, 57.96, 51.52, 67.12, 57.92, 61.16,
-  52.00, 53.40, 51.68, 54.80
+  63.50, 54.98, 61.42, 59.82, 54.58, 68.94, 63.66, 67.70,
+  62.18, 61.18, 65.06, 58.78, 52.34, 67.94, 58.74, 61.98,
+  52.82, 54.22, 52.50, 55.62
 ];
 var RADIO_STORY_INTRO = {
-  fikra: { file:"assets/elif-fikra-anons.mp3", dur:4.64 },
-  hikaye: { file:"assets/elif-hikaye-anons.mp3", dur:6.60 }
+  fikra: { file:"assets/elif-fikra-anons.mp3", dur:5.46 },
+  hikaye: { file:"assets/elif-hikaye-anons.mp3", dur:7.42 }
 };
 /* Ciddi istasyon tanıtımları (9 spot, Elif/Lale/Cuma sabit sesleri):
    seçilen ana tanıtım "Vrijdag FM - Cuma FM. Türküler, taş plaklar,
@@ -1618,15 +1622,15 @@ var RADIO_STORY_INTRO = {
    Akışta yaklaşık her 12 parçada bir (RADIO_IDENT_AFTER), DJ
    Saati'nde her 8 parçada bir girer. */
 var RADIO_IDENTS = [
-  { presenter:"Elif", file:"assets/tanitim-elif-04.mp3", dur:8.86 },
-  { presenter:"Lale", file:"assets/tanitim-lale-01.mp3", dur:22.94 },
-  { presenter:"Cuma", file:"assets/tanitim-cuma-02.mp3", dur:19.39 },
-  { presenter:"Lale", file:"assets/tanitim-lale-04.mp3", dur:8.98 },
-  { presenter:"Cuma", file:"assets/tanitim-cuma-01.mp3", dur:22.82 },
-  { presenter:"Elif", file:"assets/tanitim-elif-02.mp3", dur:20.96 },
-  { presenter:"Cuma", file:"assets/tanitim-cuma-04.mp3", dur:8.91 },
-  { presenter:"Elif", file:"assets/tanitim-elif-03.mp3", dur:21.15 },
-  { presenter:"Lale", file:"assets/tanitim-lale-03.mp3", dur:23.29 }
+  { presenter:"Elif", file:"assets/tanitim-elif-04.mp3", dur:9.66 },
+  { presenter:"Lale", file:"assets/tanitim-lale-01.mp3", dur:23.74 },
+  { presenter:"Cuma", file:"assets/tanitim-cuma-02.mp3", dur:20.19 },
+  { presenter:"Lale", file:"assets/tanitim-lale-04.mp3", dur:9.78 },
+  { presenter:"Cuma", file:"assets/tanitim-cuma-01.mp3", dur:23.62 },
+  { presenter:"Elif", file:"assets/tanitim-elif-02.mp3", dur:21.76 },
+  { presenter:"Cuma", file:"assets/tanitim-cuma-04.mp3", dur:9.71 },
+  { presenter:"Elif", file:"assets/tanitim-elif-03.mp3", dur:21.95 },
+  { presenter:"Lale", file:"assets/tanitim-lale-03.mp3", dur:24.09 }
 ];
 
 /* Yılbaşı anonsları (Elif/Lale/Cuma sabit sesleri): 31 Aralık 2026
@@ -1637,20 +1641,20 @@ var RADIO_IDENTS = [
    gece yarısı selamı Elif + Lale + Cuma sırayla girer, DJ Saati
    duvar saatinden kaldığı yerden sürer. */
 var YILBASI_IDENTS = [
-  { presenter:"Elif", file:"assets/yilbasi-ident-01.mp3", dur:8.86 },
-  { presenter:"Lale", file:"assets/yilbasi-ident-02.mp3", dur:22.94 },
-  { presenter:"Cuma", file:"assets/yilbasi-ident-03.mp3", dur:19.39 },
-  { presenter:"Lale", file:"assets/yilbasi-ident-04.mp3", dur:8.98 },
-  { presenter:"Cuma", file:"assets/yilbasi-ident-05.mp3", dur:22.82 },
-  { presenter:"Elif", file:"assets/yilbasi-ident-06.mp3", dur:20.96 },
-  { presenter:"Cuma", file:"assets/yilbasi-ident-07.mp3", dur:8.91 },
-  { presenter:"Elif", file:"assets/yilbasi-ident-08.mp3", dur:21.15 },
-  { presenter:"Lale", file:"assets/yilbasi-ident-09.mp3", dur:23.29 }
+  { presenter:"Elif", file:"assets/yilbasi-ident-01.mp3", dur:9.70 },
+  { presenter:"Lale", file:"assets/yilbasi-ident-02.mp3", dur:23.78 },
+  { presenter:"Cuma", file:"assets/yilbasi-ident-03.mp3", dur:20.23 },
+  { presenter:"Lale", file:"assets/yilbasi-ident-04.mp3", dur:9.82 },
+  { presenter:"Cuma", file:"assets/yilbasi-ident-05.mp3", dur:23.66 },
+  { presenter:"Elif", file:"assets/yilbasi-ident-06.mp3", dur:21.80 },
+  { presenter:"Cuma", file:"assets/yilbasi-ident-07.mp3", dur:9.75 },
+  { presenter:"Elif", file:"assets/yilbasi-ident-08.mp3", dur:21.99 },
+  { presenter:"Lale", file:"assets/yilbasi-ident-09.mp3", dur:24.13 }
 ];
 var YILBASI_MIDNIGHT = [
-  { presenter:"Elif", file:"assets/yilbasi-geceyarisi-elif.mp3", dur:6.58 },
-  { presenter:"Lale", file:"assets/yilbasi-geceyarisi-lale.mp3", dur:7.22 },
-  { presenter:"Cuma", file:"assets/yilbasi-geceyarisi-cuma.mp3", dur:7.7 }
+  { presenter:"Elif", file:"assets/yilbasi-geceyarisi-elif.mp3", dur:7.40 },
+  { presenter:"Lale", file:"assets/yilbasi-geceyarisi-lale.mp3", dur:8.04 },
+  { presenter:"Cuma", file:"assets/yilbasi-geceyarisi-cuma.mp3", dur:8.52 }
 ];
 function yilbasiActiveAt(epochSec){
   var p = amsterdamParts(epochSec);
@@ -1885,7 +1889,7 @@ var SIIR_POEMS = [
   { poet:"Karacaoğlan", title:"İncecikten Bir Kar Yağar", file:"assets/siir-05.mp3", dur:22.76 },
   { poet:"Karacaoğlan", title:"Yürü Bre Yalan Dünya", file:"assets/siir-06.mp3", dur:23.21 },
   { poet:"Pir Sultan Abdal", title:"Gelin Canlar Bir Olalım", file:"assets/siir-07.mp3", dur:17.16 },
-  { poet:"Pir Sultan Abdal", title:"Kul Olayım Kalem Tutan Ellere", file:"assets/siir-08.mp3", dur:21.5 },
+  { poet:"Pir Sultan Abdal", title:"Kul Olayım Kalem Tutan Ellere", file:"assets/siir-08.mp3", dur:21.50 },
   { poet:"Ahmet Haşim", title:"Merdiven", file:"assets/siir-09.mp3", dur:24.27 },
   { poet:"Ahmet Haşim", title:"Karanfil", file:"assets/siir-10.mp3", dur:20.31 },
   { poet:"Orhan Veli", title:"İstanbul'u Dinliyorum", file:"assets/siir-11.mp3", dur:23.13 },
@@ -1895,8 +1899,8 @@ var SIIR_POEMS = [
   { poet:"Mehmet Âkif Ersoy", title:"Çanakkale Şehitlerine", file:"assets/siir-15.mp3", dur:20.25 },
   { poet:"Karacaoğlan", title:"Üç Beş Güzel", file:"assets/siir-16.mp3", dur:21.32 }
 ];
-var SIIR_INTRO = { file:"assets/siir-giris.mp3", dur:8.09 };
-var SIIR_OUTRO = { file:"assets/siir-kapanis.mp3", dur:7.62 };
+var SIIR_INTRO = { file:"assets/siir-giris.mp3", dur:8.89 };
+var SIIR_OUTRO = { file:"assets/siir-kapanis.mp3", dur:8.42 };
 var SIIR_FON = { file:"assets/muzik-06-sakin-piyano.mp3", dur:90 };
 function siirWindowAt(epochSec){
   var p = amsterdamParts(epochSec);
@@ -2318,6 +2322,36 @@ function loadRadioSegment(cycle, segPos, offset, segStartEpoch){
   loadSegmentList(buildRadioSegments(cycle), segPos, offset, segStartEpoch, cycle);
   radioOrder = radioSegmentCache.order;
 }
+/* Sonraki bolumu onceden yukle: geciste anonsun ilk kelimesi
+   yukleme gecikmesine takilmasin. */
+var radioPreloadAudio = new Audio();
+radioPreloadAudio.preload = "auto";
+function preloadNextRadioSegment(){
+  try{
+    var next = radioSegments[radioSegPos + 1];
+    if(next && radioPreloadAudio.getAttribute("src") !== radioFileUrl(next)){
+      radioPreloadAudio.src = radioFileUrl(next);
+      radioPreloadAudio.load();
+    }
+  }catch(e){}
+}
+function radioArtwork(presenter, usePresenter){
+  var name = usePresenter && presenter
+    ? "kapak-" + presenter.toLowerCase() : "kapak-logo";
+  return [512, 192].map(function(size){
+    return { src: new URL("assets/" + name + "-" + size + ".jpg",
+               window.location.href).href,
+             sizes: size + "x" + size, type: "image/jpeg" };
+  });
+}
+function radioFileUrl(seg){
+  /* Yenilenen spiker kayitlari onbellekteki eski dosyayla
+     karismasin diye surum etiketiyle yuklenir. */
+  var speech = seg.kind === "anons" || seg.kind === "ident" ||
+    seg.kind === "storyIntro" || seg.kind === "story" ||
+    seg.kind === "yilbasi" || seg.kind === "siir";
+  return speech ? seg.file + "?v=20261228b" : seg.file;
+}
 function loadSegmentList(segments, segPos, offset, segStartEpoch, cycle){
   newsActive = false;
   newsHourStart = null;
@@ -2331,6 +2365,17 @@ function loadSegmentList(segments, segPos, offset, segStartEpoch, cycle){
   radioPos = radioSegment.pos;
   radioIdx = radioSegment.idx;
   radioPhase = radioSegment.kind;
+  /* Spiker anonsu basindan kesilmesin: bolume ilk saniyelerinde
+     girildiyse (yukleme gecikmesi / senkron farki) anons bastan
+     calar, "Vrijdag FM, Cuma FM" tam duyulur. Dosyalarda da
+     0.8 sn sessizlik vardir. */
+  if(offset > 0 && offset < 3.2 &&
+     (radioSegment.kind === "anons" || radioSegment.kind === "ident" ||
+      radioSegment.kind === "storyIntro" || radioSegment.kind === "yilbasi" ||
+      radioSegment.kind === "news" ||
+      (radioSegment.kind === "siir" && radioSegment.idx !== -2))){
+    offset = 0;
+  }
   mediaActive = "radio";
   radioPlaying = true;
   var key = radioCurrentKey();
@@ -2338,7 +2383,7 @@ function loadSegmentList(segments, segPos, offset, segStartEpoch, cycle){
     radioGen++;
     radioLoadedKey = key;
     radioPendingSeek = offset > 0 ? offset : null;
-    radioAudio.src = radioSegment.file;
+    radioAudio.src = radioFileUrl(radioSegment);
     radioAudio.load();
     if(offset > 0) applyRadioSeek(offset);
   } else if(offset != null && Math.abs(radioAudio.currentTime - offset) > 0.4){
@@ -2347,6 +2392,7 @@ function loadSegmentList(segments, segPos, offset, segStartEpoch, cycle){
   }
   setRadioStatus(radioStatusForSegment(radioSegment));
   playRadioAudio(radioGen);
+  preloadNextRadioSegment();
   armRadioWatchdog();
   updateRadioUI(); updateMediaSession();
 }
@@ -2396,7 +2442,7 @@ function syncRadioToTimeline(force){
   if(newsActive){
     if(!nw){ endNewsSegment(); return; }
     if(radioAudio.readyState >= 2 &&
-       Math.abs(radioAudio.currentTime - nw.offset) > 4){
+       Math.abs(radioAudio.currentTime - nw.offset) > 6){
       applyRadioSeek(nw.offset);
       updateRadioProgress();
     }
@@ -2408,7 +2454,7 @@ function syncRadioToTimeline(force){
     if(!yw){ endYilbasiSegment(); return; }
     if(yw.segPos === radioSegPos){
       if(radioAudio.readyState >= 2 &&
-         Math.abs(radioAudio.currentTime - yw.offset) > 3){
+         Math.abs(radioAudio.currentTime - yw.offset) > 6){
         applyRadioSeek(yw.offset);
         updateRadioProgress();
       }
@@ -2424,7 +2470,7 @@ function syncRadioToTimeline(force){
     if(!sw){ endSiirSegment(); return; }
     if(sw.dayKey === siirDayKey && sw.segPos === radioSegPos){
       if(radioAudio.readyState >= 2 &&
-         Math.abs(radioAudio.currentTime - sw.offset) > 3){
+         Math.abs(radioAudio.currentTime - sw.offset) > 6){
         applyRadioSeek(sw.offset);
         updateRadioProgress();
       }
@@ -2443,7 +2489,7 @@ function syncRadioToTimeline(force){
     if(!dw){ endDjSegment(); return; }
     if(dw.nightKey === djNightKey && dw.segPos === radioSegPos){
       if(radioAudio.readyState >= 2 &&
-         Math.abs(radioAudio.currentTime - dw.offset) > 3){
+         Math.abs(radioAudio.currentTime - dw.offset) > 6){
         applyRadioSeek(dw.offset);
         updateRadioProgress();
       }
@@ -2459,7 +2505,7 @@ function syncRadioToTimeline(force){
   var tl = radioTimelineAt(nowSec);
   if(tl.cycle === radioCycle && tl.segPos === radioSegPos){
     if(radioAudio.readyState >= 2 &&
-       Math.abs(radioAudio.currentTime - tl.offset) > 3){
+       Math.abs(radioAudio.currentTime - tl.offset) > 6){
       applyRadioSeek(tl.offset);
       updateRadioProgress();
     }
